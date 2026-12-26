@@ -14,12 +14,20 @@ import { RealtimeService } from '../services/realtime.service';
       <a class="brand" routerLink="/">Order<span>Flow</span></a>
 
       <div class="links">
-        <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
-        <a routerLink="/products" routerLinkActive="active">Products</a>
-        <a routerLink="/orders" routerLinkActive="active">Orders</a>
-        <a routerLink="/shipments" routerLinkActive="active">Shipments</a>
-        <a routerLink="/customers" routerLinkActive="active">Customers</a>
-        <a routerLink="/carriers" routerLinkActive="active">Carriers</a>
+        <!-- Sales & inventory core (green accent) -->
+        <div class="group sales">
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
+          <a routerLink="/products" routerLinkActive="active">Products</a>
+          <a routerLink="/orders" routerLinkActive="active">Orders</a>
+          <a routerLink="/customers" routerLinkActive="active">Customers</a>
+        </div>
+
+        <!-- Logistics partner module: a separate rubro plugged into the core (blue accent) -->
+        <div class="group logistics" title="Logistics partner module — integrated with the sales system">
+          <span class="group-tag">🚚 Logistics</span>
+          <a routerLink="/shipments" routerLinkActive="active">Shipments</a>
+          <a routerLink="/carriers" routerLinkActive="active">Carriers</a>
+        </div>
       </div>
 
       <div class="right">
@@ -51,13 +59,32 @@ import { RealtimeService } from '../services/realtime.service';
     }
     .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; text-decoration: none; color: var(--text); }
     .brand span { color: var(--green); }
-    .links { display: flex; gap: 4px; margin-left: 8px; flex: 1; flex-wrap: wrap; }
+    .links { display: flex; align-items: center; gap: 10px; margin-left: 8px; flex: 1; flex-wrap: wrap; }
+    .group { display: inline-flex; align-items: center; gap: 4px; }
     .links a {
       text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14px;
       padding: 7px 12px; border-radius: 8px;
     }
     .links a:hover { color: var(--text); background: var(--card-2); }
-    .links a.active { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+    /* Sales core: green accent */
+    .group.sales a.active { color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+    /* Logistics module: visually "plugged in" — tinted, dashed-bordered, blue accent */
+    .group.logistics {
+      gap: 2px; padding: 3px 8px 3px 6px; border-radius: 10px;
+      background: color-mix(in srgb, var(--chart-blue) 9%, transparent);
+      border: 1px dashed color-mix(in srgb, var(--chart-blue) 38%, transparent);
+    }
+    .group.logistics::before {
+      content: '⊶'; margin-right: 2px; font-size: 14px; line-height: 1;
+      color: color-mix(in srgb, var(--chart-blue) 70%, transparent);
+    }
+    .group-tag {
+      font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
+      color: var(--chart-blue); padding: 0 6px 0 2px; white-space: nowrap; user-select: none;
+    }
+    .group.logistics a:hover { color: var(--chart-blue); background: color-mix(in srgb, var(--chart-blue) 10%, transparent); }
+    .group.logistics a.active { color: var(--chart-blue); background: color-mix(in srgb, var(--chart-blue) 18%, transparent); }
+    @media (max-width: 760px) { .group-tag { display: none; } }
     .right { display: flex; align-items: center; gap: 10px; }
     .who { font-size: 14px; color: var(--muted); }
     .who::before { content: '● '; color: var(--green); }
