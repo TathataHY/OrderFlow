@@ -7,6 +7,10 @@ with xUnit** — all containerized with **Docker** and built on **GitHub Actions
 
 > Demo / portfolio project by [Andre Huaman](https://tathatahy.github.io/).
 > Full stack: an **Angular 19** front end consumes the API.
+>
+> **Live demo:** [orderflow-tathatahy.netlify.app](https://orderflow-tathatahy.netlify.app)
+> · **API + Swagger:** [orderflow-api-nehk.onrender.com/swagger](https://orderflow-api-nehk.onrender.com/swagger)
+> _(hosted on free tiers — the API may take ~50s to wake up on the first request)._
 
 ![OrderFlow – Angular front end consuming the .NET API](docs/screenshot.jpg)
 
@@ -144,4 +148,4 @@ Steps:
 - [x] CI (build + test) on GitHub Actions
 - [x] Angular front end (products + order creation)
 - [x] Deploy config for a free tier (Render + Netlify, PostgreSQL)
-- [ ] Live demo online (deploy the blueprint)
+- [x] Live demo online (Render API + Netlify front end)
