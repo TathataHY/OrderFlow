@@ -49,4 +49,16 @@ public class Order
 
         Status = OrderStatus.Confirmed;
     }
+
+    /// <summary>
+    /// Marks the order as cancelled. Stock restoration for the order's items
+    /// is performed by the application layer, which has access to the products.
+    /// </summary>
+    public void Cancel()
+    {
+        if (Status == OrderStatus.Cancelled)
+            throw new DomainException("Order is already cancelled.");
+
+        Status = OrderStatus.Cancelled;
+    }
 }

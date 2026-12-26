@@ -16,4 +16,8 @@ export class OrderService {
   createOrder(order: CreateOrder): Observable<Order> {
     return this.http.post<Order>(this.url, order);
   }
+
+  cancelOrder(id: number): Observable<Order> {
+    return this.http.post<Order>(`${this.url}/${id}/cancel`, {});
+  }
 }

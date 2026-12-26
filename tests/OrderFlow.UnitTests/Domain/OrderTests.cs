@@ -52,6 +52,30 @@ public class OrderTests
         Assert.Equal(OrderStatus.Confirmed, order.Status);
     }
 
+    [Fact]
+    public void Cancel_SetsStatusCancelled()
+    {
+        var product = new Product("Mouse", "SKU-1", 10m, 5);
+        var order = new Order("Alice");
+        order.AddItem(product, 1);
+        order.Confirm();
+
+        order.Cancel();
+
+        Assert.Equal(OrderStatus.Cancelled, order.Status);
+    }
+
+    [Fact]
+    public void Cancel_WhenAlreadyCancelled_Throws()
+    {
+        var product = new Product("Mouse", "SKU-1", 10m, 5);
+        var order = new Order("Alice");
+        order.AddItem(product, 1);
+        order.Cancel();
+
+        Assert.Throws<DomainException>(() => order.Cancel());
+    }
+
     [Theory]
     [InlineData("", "SKU", 10, 1)]
     [InlineData("Name", "", 10, 1)]

@@ -23,4 +23,8 @@ public class OrdersController : ControllerBase
         var order = await _mediator.Send(command);
         return CreatedAtAction(nameof(Get), new { id = order.Id }, order);
     }
+
+    [HttpPost("{id:int}/cancel")]
+    public async Task<ActionResult<OrderDto>> Cancel(int id)
+        => Ok(await _mediator.Send(new CancelOrderCommand(id)));
 }

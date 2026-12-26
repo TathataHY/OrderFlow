@@ -4,11 +4,24 @@
     <p>Orders &amp; inventory &middot; Angular 19 + ASP.NET Core 9</p>
   </header>
 
-  @if (error()) {
-    <div class="banner error">{{ error() }}</div>
-  }
-  @if (success()) {
-    <div class="banner success">{{ success() }}</div>
+  <!-- Dashboard stats -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-value">{{ productCount() }}</span>
+      <span class="stat-label">Products</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">{{ orderCount() }}</span>
+      <span class="stat-label">Orders</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value">{{ revenue() | currency }}</span>
+      <span class="stat-label">Revenue</span>
+    </div>
+  </div>
+
+  @if (loadError()) {
+    <div class="banner error">{{ loadError() }}</div>
   }
 
   <div class="grid">
@@ -29,18 +42,21 @@
       } @else if (products().length === 0) {
         <p class="muted">No products yet.</p>
       } @else {
+        <input type="search" class="search" [(ngModel)]="search"
+               (ngModelChange)="search.set($event)" placeholder="Search by name or SKU…" />
+
         <table>
           <thead>
             <tr>
-              <th>Product</th>
+              <th class="sortable" (click)="toggleSort('name')">Product {{ sortIcon('name') }}</th>
               <th>SKU</th>
-              <th class="num">Price</th>
-              <th class="num">Stock</th>
+              <th class="num sortable" (click)="toggleSort('price')">Price {{ sortIcon('price') }}</th>
+              <th class="num sortable" (click)="toggleSort('stockQuantity')">Stock {{ sortIcon('stockQuantity') }}</th>
               <th class="center">Qty</th>
             </tr>
           </thead>
           <tbody>
-            @for (p of products(); track p.id) {
+            @for (p of visibleProducts(); track p.id) {
               <tr>
                 <td class="pname">{{ p.name }}</td>
                 <td class="muted">{{ p.sku }}</td>
@@ -64,6 +80,8 @@
                   </div>
                 </td>
               </tr>
+            } @empty {
+              <tr><td colspan="5" class="muted center">No products match “{{ search() }}”.</td></tr>
             }
           </tbody>
         </table>
@@ -71,7 +89,10 @@
         @if (hasSelection()) {
           <div class="summary">
             <span class="muted">{{ itemCount() }} item{{ itemCount() === 1 ? '' : 's' }} selected</span>
-            <span class="summary-total">Total: {{ orderTotal() | currency }}</span>
+            <span class="summary-right">
+              <span class="summary-total">Total: {{ orderTotal() | currency }}</span>
+              <button type="button" class="link" (click)="clearSelection()">Clear</button>
+            </span>
           </div>
         }
 
@@ -90,10 +111,10 @@
         <p class="muted">No orders yet. Pick quantities and create one.</p>
       } @else {
         @for (o of orders(); track o.id) {
-          <article class="order">
+          <article class="order" [class.cancelled]="o.status === 'Cancelled'">
             <div class="order-head">
               <strong>#{{ o.id }} &middot; {{ o.customerName }}</strong>
-              <span class="status">{{ o.status }}</span>
+              <span class="status" [class.status-cancelled]="o.status === 'Cancelled'">{{ o.status }}</span>
             </div>
             <div class="muted small">{{ o.createdAtUtc | date:'short' }}</div>
             <ul class="items">
@@ -104,7 +125,15 @@
                 </li>
               }
             </ul>
-            <div class="total">Total: {{ o.total | currency }}</div>
+            <div class="order-foot">
+              <div class="total">Total: {{ o.total | currency }}</div>
+              @if (o.status !== 'Cancelled') {
+                <button type="button" class="cancel-btn" (click)="cancel(o)"
+                        [disabled]="cancellingId() === o.id">
+                  {{ cancellingId() === o.id ? 'Cancelling…' : 'Cancel' }}
+                </button>
+              }
+            </div>
           </article>
         }
       }
@@ -118,4 +147,11 @@
     <span class="dot">&middot;</span>
     <span>built by TathataHY</span>
   </footer>
+
+  <!-- Toast notification -->
+  @if (toast(); as t) {
+    <div class="toast" [class.toast-error]="t.type === 'error'" (click)="dismissToast()">
+      {{ t.text }}
+    </div>
+  }
 </div>
