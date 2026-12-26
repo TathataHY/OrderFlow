@@ -13,7 +13,7 @@ import { Carrier, SaveCarrier } from '../models';
   imports: [CommonModule, FormsModule, PageHeaderComponent],
   template: `
     <div class="head">
-      <app-page-header icon="🚛" title="Carriers" [logistics]="true" style="margin-bottom:0">Transport partners that deliver shipped orders.</app-page-header>
+      <app-page-header icon="carriers" title="Carriers" [logistics]="true" style="margin-bottom:0">Transport partners that deliver shipped orders.</app-page-header>
       @if (auth.isAdmin()) {
         <button (click)="openAdd()">+ New carrier</button>
       }
@@ -43,7 +43,7 @@ import { Carrier, SaveCarrier } from '../models';
       <section class="card"><p class="muted">{{ loadError() }}</p>
         <button class="ghost" (click)="load()">Refresh</button></section>
     } @else {
-      <section class="card">
+      <section class="card logi-surface">
         <div class="grid">
           @for (c of carriers(); track c.id) {
             <div class="carrier-card">

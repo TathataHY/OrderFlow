@@ -19,9 +19,9 @@ const PAGE_SIZE = 10;
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent],
   template: `
-    <app-page-header icon="🚚" title="Shipments" [logistics]="true">Deliveries handled by carrier partners &middot; {{ meta().totalCount }} shipments</app-page-header>
+    <app-page-header icon="shipments" title="Shipments" [logistics]="true">Deliveries handled by carrier partners &middot; {{ meta().totalCount }} shipments</app-page-header>
 
-    <section class="card">
+    <section class="card logi-surface">
       <div class="toolbar">
         <select [ngModel]="statusFilter()" (ngModelChange)="onStatus($event)">
           <option value="">All statuses</option>
