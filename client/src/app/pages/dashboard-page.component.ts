@@ -69,10 +69,22 @@ export class DashboardPageComponent implements OnInit {
       { label: 'Pending', value: s.pending, cls: 'c-amber' },
       { label: 'Confirmed', value: s.confirmed, cls: 'c-green' },
       { label: 'Shipped', value: s.shipped, cls: 'c-blue' },
+      { label: 'Delivered', value: s.delivered, cls: 'c-teal' },
       { label: 'Cancelled', value: s.cancelled, cls: 'c-red' }
     ];
     const max = Math.max(1, ...rows.map((r) => r.value));
     return rows.map((r) => ({ ...r, pct: (r.value / max) * 100 }));
+  });
+
+  // Shipment pipeline tiles.
+  readonly shipmentStats = computed(() => {
+    const s = this.data()?.shipments;
+    if (!s) return [];
+    return [
+      { label: 'In transit', value: s.inTransit, cls: 'c-blue' },
+      { label: 'Delivered', value: s.delivered, cls: 'c-teal' },
+      { label: 'Failed', value: s.failed, cls: 'c-red' }
+    ];
   });
 
   ngOnInit(): void { this.reload(); }

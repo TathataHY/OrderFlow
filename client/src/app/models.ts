@@ -91,6 +91,41 @@ export interface OrdersByStatus {
   confirmed: number;
   shipped: number;
   cancelled: number;
+  delivered: number;
+}
+
+export interface ShipmentsByStatus {
+  inTransit: number;
+  delivered: number;
+  failed: number;
+}
+
+export interface Carrier {
+  id: number;
+  name: string;
+  code: string;
+  color: string;
+  activeShipments: number;
+}
+
+export interface SaveCarrier {
+  id?: number;
+  name: string;
+  code: string;
+  color: string;
+}
+
+export interface Shipment {
+  id: number;
+  orderId: number;
+  customerName: string;
+  carrierId: number;
+  carrierName: string;
+  carrierColor: string;
+  trackingNumber: string;
+  status: string;
+  createdAtUtc: string;
+  deliveredAtUtc: string | null;
 }
 
 export interface RevenuePoint {
@@ -110,6 +145,7 @@ export interface Dashboard {
   totalOrders: number;
   revenue: number;
   ordersByStatus: OrdersByStatus;
+  shipments: ShipmentsByStatus;
   lowStock: LowStockItem[];
   revenueByDay: RevenuePoint[];
 }

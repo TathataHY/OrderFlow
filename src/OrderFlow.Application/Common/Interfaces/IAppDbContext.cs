@@ -13,5 +13,7 @@ public interface IAppDbContext
     DbSet<Order> Orders { get; }
     DbSet<User> Users { get; }
     DbSet<Customer> Customers { get; }
+    DbSet<Carrier> Carriers { get; }
+    DbSet<Shipment> Shipments { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

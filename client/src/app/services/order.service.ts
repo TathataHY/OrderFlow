@@ -29,8 +29,8 @@ export class OrderService {
     return this.http.post<Order>(`${this.url}/${id}/cancel`, {});
   }
 
-  shipOrder(id: number): Observable<Order> {
-    return this.http.post<Order>(`${this.url}/${id}/ship`, {});
+  shipOrder(id: number, carrierId: number): Observable<Order> {
+    return this.http.post<Order>(`${this.url}/${id}/ship`, { carrierId });
   }
 
   /** Public CSV export URL (no auth required), optionally filtered by status / date range. */

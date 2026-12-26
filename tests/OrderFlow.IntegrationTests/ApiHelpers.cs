@@ -41,7 +41,10 @@ public record CustomerDetailResponse(int Id, string Name, string? Email, string?
     DateTime CreatedAtUtc, int OrdersCount, decimal TotalSpent, List<OrderResponse> Orders);
 public record DashboardResponse(int TotalProducts, int TotalOrders, decimal Revenue,
     OrdersByStatusResponse OrdersByStatus, List<LowStockResponse> LowStock, List<RevenuePointResponse> RevenueByDay);
-public record OrdersByStatusResponse(int Pending, int Confirmed, int Shipped, int Cancelled);
+public record OrdersByStatusResponse(int Pending, int Confirmed, int Shipped, int Cancelled, int Delivered);
 public record LowStockResponse(int Id, string Name, string Sku, int StockQuantity);
 public record RevenuePointResponse(string Date, decimal Total);
 public record PagedResponse<T>(List<T> Items, int Page, int PageSize, int TotalCount, int TotalPages);
+public record CarrierResponse(int Id, string Name, string Code, string Color, int ActiveShipments);
+public record ShipmentResponse(int Id, int OrderId, string CustomerName, int CarrierId, string CarrierName,
+    string CarrierColor, string TrackingNumber, string Status, DateTime CreatedAtUtc, DateTime? DeliveredAtUtc);

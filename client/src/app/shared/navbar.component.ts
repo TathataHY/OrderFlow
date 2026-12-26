@@ -17,7 +17,9 @@ import { RealtimeService } from '../services/realtime.service';
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
         <a routerLink="/products" routerLinkActive="active">Products</a>
         <a routerLink="/orders" routerLinkActive="active">Orders</a>
+        <a routerLink="/shipments" routerLinkActive="active">Shipments</a>
         <a routerLink="/customers" routerLinkActive="active">Customers</a>
+        <a routerLink="/carriers" routerLinkActive="active">Carriers</a>
       </div>
 
       <div class="right">

@@ -12,6 +12,8 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Carrier> Carriers => Set<Carrier>();
+    public DbSet<Shipment> Shipments => Set<Shipment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -49,6 +51,31 @@ public class AppDbContext : DbContext, IAppDbContext
             entity.Property(c => c.Email).HasMaxLength(160);
             entity.Property(c => c.Phone).HasMaxLength(40);
             entity.HasIndex(c => c.Name);
+        });
+
+        modelBuilder.Entity<Carrier>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Name).IsRequired().HasMaxLength(120);
+            entity.Property(c => c.Code).IsRequired().HasMaxLength(20);
+            entity.Property(c => c.Color).IsRequired().HasMaxLength(20);
+            entity.HasIndex(c => c.Code).IsUnique();
+        });
+
+        modelBuilder.Entity<Shipment>(entity =>
+        {
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.TrackingNumber).IsRequired().HasMaxLength(40);
+            entity.HasIndex(s => s.OrderId).IsUnique();
+            entity.HasIndex(s => s.TrackingNumber).IsUnique();
+            entity.HasOne<Order>()
+                  .WithMany()
+                  .HasForeignKey(s => s.OrderId)
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne<Carrier>()
+                  .WithMany()
+                  .HasForeignKey(s => s.CarrierId)
+                  .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<OrderItem>(entity =>

@@ -32,6 +32,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/customer-detail-page.component').then((m) => m.CustomerDetailPageComponent)
   },
   {
+    path: 'shipments',
+    title: 'OrderFlow — Shipments',
+    loadComponent: () => import('./pages/shipments-page.component').then((m) => m.ShipmentsPageComponent)
+  },
+  {
+    path: 'carriers',
+    title: 'OrderFlow — Carriers',
+    loadComponent: () => import('./pages/carriers-page.component').then((m) => m.CarriersPageComponent)
+  },
+  {
     path: 'login',
     title: 'OrderFlow — Login',
     loadComponent: () => import('./pages/login-page.component').then((m) => m.LoginPageComponent)

@@ -56,7 +56,8 @@ public class OrdersApiTests : IClassFixture<OrderFlowWebAppFactory>
             items = new[] { new { productId = product.Id, quantity = 1 } }
         })).Content.ReadFromJsonAsync<OrderResponse>(ApiHelpers.Json);
 
-        var ship = await client.PostAsync($"/api/orders/{order!.Id}/ship", null);
+        var carriers = await client.GetFromJsonAsync<List<CarrierResponse>>("/api/carriers", ApiHelpers.Json);
+        var ship = await client.PostAsJsonAsync($"/api/orders/{order!.Id}/ship", new { carrierId = carriers![0].Id });
         ship.EnsureSuccessStatusCode();
         var shipped = await ship.Content.ReadFromJsonAsync<OrderResponse>(ApiHelpers.Json);
         Assert.Equal("Shipped", shipped!.Status);

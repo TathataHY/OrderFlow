@@ -69,6 +69,17 @@ public class Order
     }
 
     /// <summary>
+    /// Advances a shipped order to delivered (called when its shipment arrives).
+    /// </summary>
+    public void MarkDelivered()
+    {
+        if (Status != OrderStatus.Shipped)
+            throw new DomainException("Only shipped orders can be delivered.");
+
+        Status = OrderStatus.Delivered;
+    }
+
+    /// <summary>
     /// Marks the order as cancelled. Stock restoration for the order's items
     /// is performed by the application layer, which has access to the products.
     /// </summary>
@@ -76,8 +87,8 @@ public class Order
     {
         if (Status == OrderStatus.Cancelled)
             throw new DomainException("Order is already cancelled.");
-        if (Status == OrderStatus.Shipped)
-            throw new DomainException("Cannot cancel a shipped order.");
+        if (Status is OrderStatus.Shipped or OrderStatus.Delivered)
+            throw new DomainException("Cannot cancel an order that has already shipped.");
 
         Status = OrderStatus.Cancelled;
     }

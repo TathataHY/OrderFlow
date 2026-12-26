@@ -1,6 +1,8 @@
 namespace OrderFlow.Application.Dashboard.Queries;
 
-public record OrdersByStatusDto(int Pending, int Confirmed, int Shipped, int Cancelled);
+public record OrdersByStatusDto(int Pending, int Confirmed, int Shipped, int Cancelled, int Delivered);
+
+public record ShipmentsByStatusDto(int InTransit, int Delivered, int Failed);
 
 public record RevenuePointDto(string Date, decimal Total);
 
@@ -11,5 +13,6 @@ public record DashboardDto(
     int TotalOrders,
     decimal Revenue,
     OrdersByStatusDto OrdersByStatus,
+    ShipmentsByStatusDto Shipments,
     IReadOnlyList<LowStockDto> LowStock,
     IReadOnlyList<RevenuePointDto> RevenueByDay);

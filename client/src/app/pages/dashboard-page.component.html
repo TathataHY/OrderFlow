@@ -46,6 +46,21 @@
     </div>
   </div>
 
+  <!-- Shipment pipeline -->
+  <div class="ship-strip">
+    @for (t of shipmentStats(); track t.label) {
+      <a class="ship-tile" routerLink="/shipments">
+        <span class="ic" [class]="'ic ' + t.cls">
+          @if (t.label === 'In transit') { 🚚 } @else if (t.label === 'Delivered') { ✅ } @else { ⚠️ }
+        </span>
+        <span>
+          <span class="tv">{{ t.value }}</span><br />
+          <span class="tl">{{ t.label }}</span>
+        </span>
+      </a>
+    }
+  </div>
+
   <div class="charts">
     <!-- Revenue over time -->
     <section class="card chart-card">

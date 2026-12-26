@@ -61,8 +61,11 @@ public class OrdersController : ControllerBase
     public async Task<ActionResult<OrderDto>> Cancel(int id)
         => Ok(await _mediator.Send(new CancelOrderCommand(id)));
 
+    /// <summary>Ship an order through a carrier. Body: { "carrierId": 1 }.</summary>
     [Authorize(Roles = "Admin")]
     [HttpPost("{id:int}/ship")]
-    public async Task<ActionResult<OrderDto>> Ship(int id)
-        => Ok(await _mediator.Send(new ShipOrderCommand(id)));
+    public async Task<ActionResult<OrderDto>> Ship(int id, [FromBody] ShipRequest body)
+        => Ok(await _mediator.Send(new ShipOrderCommand(id, body.CarrierId)));
+
+    public record ShipRequest(int CarrierId);
 }

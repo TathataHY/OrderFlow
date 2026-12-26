@@ -63,6 +63,22 @@ a.stat:hover { border-color: var(--green); transform: translateY(-1px); }
 .c-green { background: var(--chart-green); }
 .c-blue { background: var(--chart-blue); }
 .c-red { background: var(--chart-red); }
+.c-teal { background: #14b8a6; }
+
+.ship-strip { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.ship-tile {
+  flex: 1; min-width: 150px; display: flex; align-items: center; gap: 12px;
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  background: var(--card); text-decoration: none; color: inherit;
+  transition: border-color 0.12s, transform 0.12s;
+}
+a.ship-tile:hover { border-color: var(--green); transform: translateY(-1px); }
+.ship-tile .ic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; font-size: 18px; }
+.ship-tile .ic.c-blue { background: color-mix(in srgb, var(--chart-blue) 16%, transparent); }
+.ship-tile .ic.c-teal { background: color-mix(in srgb, #14b8a6 18%, transparent); }
+.ship-tile .ic.c-red { background: color-mix(in srgb, var(--chart-red) 16%, transparent); }
+.ship-tile .tv { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
+.ship-tile .tl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
 
 /* Date-range + export toolbar */
 .controls {

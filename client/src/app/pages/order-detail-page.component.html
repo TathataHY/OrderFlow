@@ -28,17 +28,50 @@
     </table>
     <div class="totals">Total: {{ o.total | currency }}</div>
 
-    @if (auth.isAuthenticated()) {
+    <!-- Shipment panel: shown once the order has a carrier assigned. -->
+    @if (shipment(); as s) {
+      <div class="ship-box">
+        <h3>🚚 Shipment</h3>
+        <div class="ship-row">
+          <span class="carrier-badge">
+            <span class="dot" [style.background]="s.carrierColor"></span>{{ s.carrierName }}
+          </span>
+          <span class="ship-status" [class]="shipStatusClass(s.status)">{{ s.status }}</span>
+        </div>
+        <div class="ship-row" style="margin-top:8px;">
+          <span class="track">Tracking: {{ s.trackingNumber }}</span>
+          <span class="muted" style="font-size:13px;">
+            @if (s.deliveredAtUtc) { Delivered {{ s.deliveredAtUtc | date:'medium' }} }
+            @else { Shipped {{ s.createdAtUtc | date:'medium' }} }
+          </span>
+        </div>
+        @if (auth.isAdmin() && s.status === 'InTransit') {
+          <div class="ship-actions">
+            <button class="deliver-btn" (click)="deliver()" [disabled]="busy()">{{ busy() ? '…' : 'Mark delivered' }}</button>
+            <button class="fail-btn" (click)="fail()" [disabled]="busy()">{{ busy() ? '…' : 'Report failed' }}</button>
+          </div>
+        }
+      </div>
+    }
+
+    @if (auth.isAdmin()) {
       @if (o.status === 'Confirmed' || o.status === 'Pending') {
         <div class="actions">
           @if (o.status === 'Confirmed') {
-            <button class="ship-btn" (click)="ship()" [disabled]="busy()">{{ busy() ? '…' : 'Mark as shipped' }}</button>
+            <select class="carrier-sel" [disabled]="busy()"
+              [value]="selectedCarrierId()"
+              (change)="selectedCarrierId.set(+$any($event.target).value)">
+              @for (c of carriers(); track c.id) {
+                <option [value]="c.id">{{ c.name }} ({{ c.code }})</option>
+              }
+            </select>
+            <button class="ship-btn" (click)="ship()" [disabled]="busy() || !selectedCarrierId()">{{ busy() ? '…' : 'Ship with carrier' }}</button>
           }
           <button class="cancel-btn" (click)="cancel()" [disabled]="busy()">{{ busy() ? '…' : 'Cancel order' }}</button>
         </div>
       }
-    } @else {
-      <div class="demo-note" style="margin-top:16px;">🔑 Log in to ship or cancel this order.</div>
+    } @else if (!auth.isAuthenticated()) {
+      <div class="demo-note" style="margin-top:16px;">🔑 Log in as admin to ship, deliver or cancel this order.</div>
     }
   </section>
   }

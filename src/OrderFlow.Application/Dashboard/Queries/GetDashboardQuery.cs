@@ -51,7 +51,14 @@ public class GetDashboardHandler : IRequestHandler<GetDashboardQuery, DashboardD
             Pending: scoped.Count(o => o.Status == OrderStatus.Pending),
             Confirmed: scoped.Count(o => o.Status == OrderStatus.Confirmed),
             Shipped: scoped.Count(o => o.Status == OrderStatus.Shipped),
-            Cancelled: scoped.Count(o => o.Status == OrderStatus.Cancelled));
+            Cancelled: scoped.Count(o => o.Status == OrderStatus.Cancelled),
+            Delivered: scoped.Count(o => o.Status == OrderStatus.Delivered));
+
+        var allShipments = await _db.Shipments.AsNoTracking().ToListAsync(cancellationToken);
+        var shipmentStats = new ShipmentsByStatusDto(
+            InTransit: allShipments.Count(s => s.Status == ShipmentStatus.InTransit),
+            Delivered: allShipments.Count(s => s.Status == ShipmentStatus.Delivered),
+            Failed: allShipments.Count(s => s.Status == ShipmentStatus.Failed));
 
         var lowStock = products
             .Where(p => p.StockQuantity <= threshold)
@@ -73,6 +80,7 @@ public class GetDashboardHandler : IRequestHandler<GetDashboardQuery, DashboardD
             TotalOrders: scoped.Count,
             Revenue: active.Sum(o => o.Total),
             OrdersByStatus: byStatus,
+            Shipments: shipmentStats,
             LowStock: lowStock,
             RevenueByDay: revenueByDay);
     }

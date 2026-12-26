@@ -25,6 +25,17 @@ public static class DbSeeder
                 new Customer("Nova Studio", "hi@novastudio.example", "+56 9 1122 3344"));
         }
 
+        // Carriers (transport partners) that deliver shipped orders. The brand color
+        // lets the UI render each as a badge, so a partner reads as a distinct brand.
+        if (!db.Carriers.Any())
+        {
+            db.Carriers.AddRange(
+                new Carrier("Andes Express", "ANDEX", "#2563eb"),
+                new Carrier("Pacifico Cargo", "PACAR", "#0d9488"),
+                new Carrier("TransArica", "TRARI", "#d97706"),
+                new Carrier("Nortex Logistics", "NRTX", "#7c3aed"));
+        }
+
         // Demo accounts so the protected (write) endpoints can be exercised, and the
         // Admin/Viewer role split can be seen: demo = Admin (full access), viewer = read-only.
         if (!db.Users.Any())
