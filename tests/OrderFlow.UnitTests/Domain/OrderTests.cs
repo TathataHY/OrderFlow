@@ -76,6 +76,42 @@ public class OrderTests
         Assert.Throws<DomainException>(() => order.Cancel());
     }
 
+    [Fact]
+    public void Ship_FromConfirmed_SetsStatusShipped()
+    {
+        var product = new Product("Mouse", "SKU-1", 10m, 5);
+        var order = new Order("Alice");
+        order.AddItem(product, 1);
+        order.Confirm();
+
+        order.Ship();
+
+        Assert.Equal(OrderStatus.Shipped, order.Status);
+    }
+
+    [Fact]
+    public void Ship_WhenNotConfirmed_Throws()
+    {
+        var product = new Product("Mouse", "SKU-1", 10m, 5);
+        var order = new Order("Alice");
+        order.AddItem(product, 1);
+        // still Pending (not confirmed)
+
+        Assert.Throws<DomainException>(() => order.Ship());
+    }
+
+    [Fact]
+    public void Cancel_WhenShipped_Throws()
+    {
+        var product = new Product("Mouse", "SKU-1", 10m, 5);
+        var order = new Order("Alice");
+        order.AddItem(product, 1);
+        order.Confirm();
+        order.Ship();
+
+        Assert.Throws<DomainException>(() => order.Cancel());
+    }
+
     [Theory]
     [InlineData("", "SKU", 10, 1)]
     [InlineData("Name", "", 10, 1)]

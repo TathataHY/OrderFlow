@@ -1,8 +1,29 @@
 <div class="page">
   <header class="header">
-    <h1>Order<span>Flow</span></h1>
-    <p>Orders &amp; inventory &middot; Angular 19 + ASP.NET Core 9</p>
+    <div class="header-main">
+      <h1>Order<span>Flow</span></h1>
+      <p>Orders &amp; inventory &middot; Angular 19 + ASP.NET Core 9</p>
+    </div>
+
+    <!-- Auth bar -->
+    <div class="auth">
+      @if (auth.isAuthenticated()) {
+        <span class="who">Signed in as <strong>{{ auth.username() }}</strong></span>
+        <button type="button" class="link" (click)="logout()">Logout</button>
+      } @else {
+        <input type="text" class="auth-input" [(ngModel)]="loginUsername" placeholder="user" autocomplete="username" />
+        <input type="password" class="auth-input" [(ngModel)]="loginPassword" placeholder="password" autocomplete="current-password" (keyup.enter)="login()" />
+        <button type="button" class="primary small" (click)="login()" [disabled]="loggingIn()">
+          {{ loggingIn() ? '…' : 'Login' }}
+        </button>
+        <button type="button" class="link" (click)="useDemo()" [disabled]="loggingIn()">Use demo</button>
+      }
+    </div>
   </header>
+
+  @if (!auth.isAuthenticated()) {
+    <div class="demo-note">🔑 This is a demo. Click <strong>“Use demo”</strong> (or log in with <code>demo</code> / <code>demo12345</code>) to create and manage orders &amp; products.</div>
+  }
 
   <!-- Dashboard stats -->
   <div class="stats">
@@ -28,8 +49,37 @@
     <section class="card">
       <div class="card-head">
         <h2>Products</h2>
-        <button class="link" (click)="loadAll()" [disabled]="loading()">Refresh</button>
+        <span class="head-actions">
+          @if (auth.isAuthenticated()) {
+            <button class="primary small" (click)="openAddProduct()">+ Add</button>
+          }
+          <button class="link" (click)="loadProducts(productsMeta().page)" [disabled]="loading()">Refresh</button>
+        </span>
       </div>
+
+      <!-- Add/Edit product form -->
+      @if (showProductForm()) {
+        <div class="product-form">
+          <h3>{{ editingId() === null ? 'New product' : 'Edit product' }}</h3>
+          <div class="form-row">
+            <input type="text" [(ngModel)]="pName" placeholder="Name" />
+            <input type="text" [(ngModel)]="pSku" placeholder="SKU" />
+          </div>
+          <div class="form-row">
+            <label>Price <input type="number" min="0" step="0.01" [(ngModel)]="pPrice" /></label>
+            <label>Stock <input type="number" min="0" step="1" [(ngModel)]="pStock" /></label>
+          </div>
+          <div class="form-actions">
+            <button class="primary" (click)="saveProduct()" [disabled]="savingProduct()">
+              {{ savingProduct() ? 'Saving…' : 'Save' }}
+            </button>
+            <button class="link" (click)="cancelProductForm()">Cancel</button>
+          </div>
+        </div>
+      }
+
+      <input type="search" class="search" [ngModel]="search()"
+             (ngModelChange)="onSearchChange($event)" placeholder="Search by name or SKU…" />
 
       @if (loading()) {
         <div class="loading">
@@ -39,12 +89,7 @@
         @if (slowLoading()) {
           <p class="hint">⏳ The API runs on a free tier and can take up to ~50s to wake up on the first visit. Hang tight&hellip;</p>
         }
-      } @else if (products().length === 0) {
-        <p class="muted">No products yet.</p>
       } @else {
-        <input type="search" class="search" [(ngModel)]="search"
-               (ngModelChange)="search.set($event)" placeholder="Search by name or SKU…" />
-
         <table>
           <thead>
             <tr>
@@ -53,6 +98,7 @@
               <th class="num sortable" (click)="toggleSort('price')">Price {{ sortIcon('price') }}</th>
               <th class="num sortable" (click)="toggleSort('stockQuantity')">Stock {{ sortIcon('stockQuantity') }}</th>
               <th class="center">Qty</th>
+              @if (auth.isAuthenticated()) { <th></th> }
             </tr>
           </thead>
           <tbody>
@@ -79,12 +125,23 @@
                             [disabled]="qtyOf(p.id) >= p.stockQuantity" aria-label="Increase quantity">+</button>
                   </div>
                 </td>
+                @if (auth.isAuthenticated()) {
+                  <td class="center"><button type="button" class="link" (click)="openEditProduct(p)">Edit</button></td>
+                }
               </tr>
             } @empty {
-              <tr><td colspan="5" class="muted center">No products match “{{ search() }}”.</td></tr>
+              <tr><td [attr.colspan]="auth.isAuthenticated() ? 6 : 5" class="muted center">No products found.</td></tr>
             }
           </tbody>
         </table>
+
+        @if (productsMeta().totalPages > 1) {
+          <div class="pager">
+            <button class="link" (click)="gotoProductsPage(-1)" [disabled]="!productsMeta().hasPrevious">‹ Prev</button>
+            <span class="muted">Page {{ productsMeta().page }} of {{ productsMeta().totalPages }}</span>
+            <button class="link" (click)="gotoProductsPage(1)" [disabled]="!productsMeta().hasNext">Next ›</button>
+          </div>
+        }
 
         @if (hasSelection()) {
           <div class="summary">
@@ -106,15 +163,27 @@
     </section>
 
     <section class="card">
-      <h2>Orders</h2>
+      <div class="card-head">
+        <h2>Orders</h2>
+        <select class="select" [ngModel]="statusFilter()" (ngModelChange)="onStatusFilterChange($event)">
+          <option value="">All statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Shipped">Shipped</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+      </div>
+
       @if (orders().length === 0) {
-        <p class="muted">No orders yet. Pick quantities and create one.</p>
+        <p class="muted">No orders{{ statusFilter() ? ' with status ' + statusFilter() : '' }} yet.</p>
       } @else {
         @for (o of orders(); track o.id) {
           <article class="order" [class.cancelled]="o.status === 'Cancelled'">
             <div class="order-head">
               <strong>#{{ o.id }} &middot; {{ o.customerName }}</strong>
-              <span class="status" [class.status-cancelled]="o.status === 'Cancelled'">{{ o.status }}</span>
+              <span class="status"
+                    [class.status-cancelled]="o.status === 'Cancelled'"
+                    [class.status-shipped]="o.status === 'Shipped'">{{ o.status }}</span>
             </div>
             <div class="muted small">{{ o.createdAtUtc | date:'short' }}</div>
             <ul class="items">
@@ -127,14 +196,30 @@
             </ul>
             <div class="order-foot">
               <div class="total">Total: {{ o.total | currency }}</div>
-              @if (o.status !== 'Cancelled') {
-                <button type="button" class="cancel-btn" (click)="cancel(o)"
-                        [disabled]="cancellingId() === o.id">
-                  {{ cancellingId() === o.id ? 'Cancelling…' : 'Cancel' }}
-                </button>
+              @if (auth.isAuthenticated()) {
+                <span class="order-actions">
+                  @if (o.status === 'Confirmed') {
+                    <button type="button" class="ship-btn" (click)="ship(o)" [disabled]="shippingId() === o.id">
+                      {{ shippingId() === o.id ? 'Shipping…' : 'Ship' }}
+                    </button>
+                  }
+                  @if (o.status !== 'Cancelled' && o.status !== 'Shipped') {
+                    <button type="button" class="cancel-btn" (click)="cancel(o)" [disabled]="cancellingId() === o.id">
+                      {{ cancellingId() === o.id ? 'Cancelling…' : 'Cancel' }}
+                    </button>
+                  }
+                </span>
               }
             </div>
           </article>
+        }
+
+        @if (ordersMeta().totalPages > 1) {
+          <div class="pager">
+            <button class="link" (click)="gotoOrdersPage(-1)" [disabled]="!ordersMeta().hasPrevious">‹ Prev</button>
+            <span class="muted">Page {{ ordersMeta().page }} of {{ ordersMeta().totalPages }}</span>
+            <button class="link" (click)="gotoOrdersPage(1)" [disabled]="!ordersMeta().hasNext">Next ›</button>
+          </div>
         }
       }
     </section>

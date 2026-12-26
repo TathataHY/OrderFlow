@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using OrderFlow.Application.Common.Interfaces;
 using OrderFlow.Infrastructure.Persistence;
+using OrderFlow.Infrastructure.Security;
 
 namespace OrderFlow.Infrastructure;
 
@@ -20,6 +21,8 @@ public static class DependencyInjection
 
         services.AddScoped<IAppDbContext>(provider =>
             provider.GetRequiredService<AppDbContext>());
+
+        services.AddSingleton<IPasswordHasher, Pbkdf2PasswordHasher>();
 
         return services;
     }

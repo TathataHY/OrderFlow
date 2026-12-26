@@ -1,15 +1,27 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../core/api';
-import { Product } from '../models';
+import { CreateProduct, PagedResult, Product, UpdateProduct } from '../models';
 
 @Injectable({ providedIn: 'root' })
 export class ProductService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_BASE_URL}/products`;
 
-  getProducts(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.url);
+  getProducts(page = 1, pageSize = 20, search?: string): Observable<PagedResult<Product>> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (search?.trim()) {
+      params = params.set('search', search.trim());
+    }
+    return this.http.get<PagedResult<Product>>(this.url, { params });
+  }
+
+  createProduct(product: CreateProduct): Observable<Product> {
+    return this.http.post<Product>(this.url, product);
+  }
+
+  updateProduct(product: UpdateProduct): Observable<Product> {
+    return this.http.put<Product>(`${this.url}/${product.id}`, product);
   }
 }

@@ -32,3 +32,30 @@ export interface CreateOrder {
   customerName: string;
   items: CreateOrderItem[];
 }
+
+export interface CreateProduct {
+  name: string;
+  sku: string;
+  price: number;
+  stockQuantity: number;
+}
+
+export interface UpdateProduct extends CreateProduct {
+  id: number;
+}
+
+export interface PagedResult<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages: number;
+  hasPrevious: boolean;
+  hasNext: boolean;
+}
+
+export interface AuthResult {
+  token: string;
+  username: string;
+  role: string;
+}

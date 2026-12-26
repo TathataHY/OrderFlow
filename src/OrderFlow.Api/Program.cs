@@ -1,8 +1,14 @@
+using System.Text;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi.Models;
+using OrderFlow.Api.Auth;
 using OrderFlow.Api.Middleware;
 using OrderFlow.Application;
+using OrderFlow.Application.Common.Interfaces;
 using OrderFlow.Infrastructure;
 using OrderFlow.Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,9 +23,47 @@ if (!string.IsNullOrWhiteSpace(port))
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
+// JWT token issuing lives in the API (shares the bearer settings below).
+builder.Services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
+
+var jwtSection = builder.Configuration.GetSection("Jwt");
+var jwtKey = jwtSection["Key"] ?? "dev-only-insecure-key-change-me-0123456789abcdef";
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = jwtSection["Issuer"],
+            ValidAudience = jwtSection["Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+    });
+builder.Services.AddAuthorization();
+
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    // Let Swagger UI send a bearer token so protected endpoints are testable.
+    var scheme = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Paste the JWT from /api/auth/login (demo / demo12345).",
+        Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+    };
+    options.AddSecurityDefinition("Bearer", scheme);
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement { [scheme] = Array.Empty<string>() });
+});
 
 // Allowed front-end origins come from configuration (Cors:AllowedOrigins),
 // so the deployed Netlify URL can be added via an env var without a rebuild.
@@ -42,14 +86,19 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 app.UseCors(FrontendCors);
+
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.MapControllers();
 
 // Apply migrations and seed sample data on startup (demo convenience).
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
     db.Database.Migrate();
-    await DbSeeder.SeedAsync(db);
+    await DbSeeder.SeedAsync(db, passwordHasher);
 }
 
 app.Run();

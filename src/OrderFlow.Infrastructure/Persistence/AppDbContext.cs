@@ -10,6 +10,7 @@ public class AppDbContext : DbContext, IAppDbContext
 
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -40,6 +41,15 @@ public class AppDbContext : DbContext, IAppDbContext
             entity.Property(i => i.ProductName).IsRequired().HasMaxLength(120);
             entity.Property(i => i.UnitPrice).HasPrecision(18, 2);
             entity.Ignore(i => i.Subtotal);
+        });
+
+        modelBuilder.Entity<User>(entity =>
+        {
+            entity.HasKey(u => u.Id);
+            entity.Property(u => u.Username).IsRequired().HasMaxLength(60);
+            entity.HasIndex(u => u.Username).IsUnique();
+            entity.Property(u => u.PasswordHash).IsRequired();
+            entity.Property(u => u.Role).IsRequired().HasMaxLength(30);
         });
 
         base.OnModelCreating(modelBuilder);

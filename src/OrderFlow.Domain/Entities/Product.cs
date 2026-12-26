@@ -34,6 +34,27 @@ public class Product
         StockQuantity = stockQuantity;
     }
 
+    /// <summary>
+    /// Updates the product's descriptive fields and stock level,
+    /// enforcing the same invariants as creation.
+    /// </summary>
+    public void Update(string name, string sku, decimal price, int stockQuantity)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new DomainException("Product name is required.");
+        if (string.IsNullOrWhiteSpace(sku))
+            throw new DomainException("Product SKU is required.");
+        if (price < 0)
+            throw new DomainException("Price cannot be negative.");
+        if (stockQuantity < 0)
+            throw new DomainException("Stock cannot be negative.");
+
+        Name = name;
+        Sku = sku;
+        Price = price;
+        StockQuantity = stockQuantity;
+    }
+
     public void DecreaseStock(int quantity)
     {
         if (quantity <= 0)
