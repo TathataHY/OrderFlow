@@ -24,7 +24,9 @@ export class RealtimeService {
     if (this.connection) return;
 
     this.connection = new signalR.HubConnectionBuilder()
-      .withUrl(this.hubUrl)
+      // The hub is anonymous, so we don't send credentials — this keeps the
+      // CORS request simple (no Access-Control-Allow-Credentials needed).
+      .withUrl(this.hubUrl, { withCredentials: false })
       .withAutomaticReconnect()
       .configureLogging(signalR.LogLevel.Warning)
       .build();
