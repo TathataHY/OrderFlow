@@ -6,8 +6,12 @@ A small **orders & inventory** API that shows how I structure a production-style
 with xUnit** — all containerized with **Docker** and built on **GitHub Actions**.
 
 > Demo / portfolio project by [Andre Huaman](https://tathatahy.github.io/).
-> Full stack: an **Angular 19** front end consumes the API. Automated deploy
-> to Azure is tracked in the roadmap below.
+> Full stack: an **Angular 19** front end consumes the API.
+
+![OrderFlow – Angular front end consuming the .NET API](docs/screenshot.jpg)
+
+*Angular 19 SPA talking to the ASP.NET Core API and SQL Server: creating an
+order validates and decreases stock through the domain rules.*
 
 ## Tech stack
 
@@ -118,4 +122,4 @@ Covers domain invariants (stock rules, order confirmation) and the
 - [x] Docker + docker-compose
 - [x] CI (build + test) on GitHub Actions
 - [x] Angular front end (products + order creation)
-- [ ] Automated deploy to Azure via GitHub Actions (CD)
+- [ ] Optional live demo on a free tier (e.g. Render + Netlify), CD via GitHub Actions
