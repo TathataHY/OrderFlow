@@ -6,7 +6,8 @@ A small **orders & inventory** API that shows how I structure a production-style
 with xUnit** — all containerized with **Docker** and built on **GitHub Actions**.
 
 > Demo / portfolio project by [Andre Huaman](https://tathatahy.github.io/).
-> The Angular front end and automated deploy to Azure are tracked in the roadmap below.
+> Full stack: an **Angular 19** front end consumes the API. Automated deploy
+> to Azure is tracked in the roadmap below.
 
 ## Tech stack
 
@@ -18,6 +19,7 @@ with xUnit** — all containerized with **Docker** and built on **GitHub Actions
 | Persistence | Entity Framework Core 9 · SQL Server |
 | Validation | FluentValidation (MediatR pipeline behavior) |
 | Testing | xUnit |
+| Front end | Angular 19 · TypeScript · standalone components · signals |
 | Infra | Docker · docker-compose · GitHub Actions (CI) |
 
 ## Architecture
@@ -32,6 +34,7 @@ OrderFlow.Infrastructure  EF Core DbContext, migrations, seeding
                           (implements Application interfaces)
 OrderFlow.Api             Controllers, DI composition, Swagger, error handling
 OrderFlow.UnitTests       Domain + application handler tests
+client/                   Angular 19 SPA (products list + order creation)
 ```
 
 Business rules live in the domain. For example, adding a line to an `Order`
@@ -87,6 +90,19 @@ dotnet run --project src/OrderFlow.Api
 The connection string lives in `src/OrderFlow.Api/appsettings.json`
 (override it with the `ConnectionStrings__DefaultConnection` environment variable).
 
+### Front end (Angular)
+
+With the API running on `http://localhost:8080`:
+
+```bash
+cd client
+npm install
+npm start          # ng serve on http://localhost:4200
+```
+
+The API base URL is set in `client/src/app/core/api.ts`. CORS for
+`http://localhost:4200` is already enabled on the API.
+
 ## Tests
 
 ```bash
@@ -101,5 +117,5 @@ Covers domain invariants (stock rules, order confirmation) and the
 - [x] Backend: Clean Architecture + CQRS + EF Core + tests
 - [x] Docker + docker-compose
 - [x] CI (build + test) on GitHub Actions
-- [ ] Angular front end (products + order creation)
+- [x] Angular front end (products + order creation)
 - [ ] Automated deploy to Azure via GitHub Actions (CD)

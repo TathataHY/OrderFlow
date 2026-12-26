@@ -1,0 +1,22 @@
+:root {
+  --bg: #0f1719;
+  --card: #16211f;
+  --card-2: #1c2a27;
+  --border: #26403a;
+  --text: #e9f0ec;
+  --muted: #8ba59c;
+  --green: #22c55e;
+  --green-dark: #16a34a;
+  --red: #f87171;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+}
