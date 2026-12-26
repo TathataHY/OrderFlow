@@ -1,0 +1,81 @@
+<div class="page-head">
+  <h1>Products</h1>
+  <p>Inventory catalog &middot; {{ meta().totalCount }} products</p>
+</div>
+
+@if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
+
+@if (!auth.isAuthenticated()) {
+  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in (<code>demo</code> / <code>demo12345</code>) to add or edit products.</div>
+}
+
+<section class="card">
+  <div class="toolbar">
+    <input type="search" class="search" [ngModel]="search()" (ngModelChange)="onSearchChange($event)" placeholder="Search by name or SKU…" />
+    @if (auth.isAuthenticated()) {
+      <button class="primary" (click)="openAdd()">+ Add product</button>
+    }
+    <button class="link" (click)="load(meta().page)" [disabled]="loading()">Refresh</button>
+  </div>
+
+  @if (showForm()) {
+    <div class="product-form">
+      <h3>{{ editingId() === null ? 'New product' : 'Edit product' }}</h3>
+      <div class="form-row">
+        <input type="text" [(ngModel)]="pName" placeholder="Name" />
+        <input type="text" [(ngModel)]="pSku" placeholder="SKU" />
+      </div>
+      <div class="form-row">
+        <label>Price <input type="number" min="0" step="0.01" [(ngModel)]="pPrice" /></label>
+        <label>Stock <input type="number" min="0" step="1" [(ngModel)]="pStock" /></label>
+      </div>
+      <div class="form-actions">
+        <button class="primary" (click)="save()" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+        <button class="link" (click)="cancelForm()">Cancel</button>
+      </div>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading"><span class="spinner"></span><span class="muted">Loading products…</span></div>
+  } @else {
+    <table>
+      <thead>
+        <tr>
+          <th class="sortable" (click)="toggleSort('name')">Product {{ sortIcon('name') }}</th>
+          <th>SKU</th>
+          <th class="num sortable" (click)="toggleSort('price')">Price {{ sortIcon('price') }}</th>
+          <th class="num sortable" (click)="toggleSort('stockQuantity')">Stock {{ sortIcon('stockQuantity') }}</th>
+          @if (auth.isAuthenticated()) { <th></th> }
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of visible(); track p.id) {
+          <tr>
+            <td class="pname">{{ p.name }}</td>
+            <td class="muted">{{ p.sku }}</td>
+            <td class="num">{{ p.price | currency }}</td>
+            <td class="num">
+              @if (stockLevel(p) === 'out') { <span class="badge out">Out of stock</span> }
+              @else if (stockLevel(p) === 'low') { <span class="badge low">{{ p.stockQuantity }} left</span> }
+              @else { {{ p.stockQuantity }} }
+            </td>
+            @if (auth.isAuthenticated()) {
+              <td class="center"><button class="link" (click)="openEdit(p)">Edit</button></td>
+            }
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="auth.isAuthenticated() ? 5 : 4" class="muted center">No products found.</td></tr>
+        }
+      </tbody>
+    </table>
+
+    @if (meta().totalPages > 1) {
+      <div class="pager">
+        <button class="link" (click)="goto(-1)" [disabled]="!meta().hasPrevious">‹ Prev</button>
+        <span class="muted">Page {{ meta().page }} of {{ meta().totalPages }}</span>
+        <button class="link" (click)="goto(1)" [disabled]="!meta().hasNext">Next ›</button>
+      </div>
+    }
+  }
+</section>

@@ -23,12 +23,19 @@ public class OrdersController : ControllerBase
         [FromQuery] string? status = null)
         => Ok(await _mediator.Send(new GetOrdersQuery(page, pageSize, status)));
 
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<OrderDto>> GetById(int id)
+    {
+        var order = await _mediator.Send(new GetOrderByIdQuery(id));
+        return order is null ? NotFound() : Ok(order);
+    }
+
     [Authorize]
     [HttpPost]
     public async Task<ActionResult<OrderDto>> Create(CreateOrderCommand command)
     {
         var order = await _mediator.Send(command);
-        return CreatedAtAction(nameof(Get), new { id = order.Id }, order);
+        return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);
     }
 
     [Authorize]

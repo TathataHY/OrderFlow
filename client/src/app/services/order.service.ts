@@ -17,6 +17,10 @@ export class OrderService {
     return this.http.get<PagedResult<Order>>(this.url, { params });
   }
 
+  getOrder(id: number): Observable<Order> {
+    return this.http.get<Order>(`${this.url}/${id}`);
+  }
+
   createOrder(order: CreateOrder): Observable<Order> {
     return this.http.post<Order>(this.url, order);
   }

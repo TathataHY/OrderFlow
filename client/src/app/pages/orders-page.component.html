@@ -1,0 +1,100 @@
+<div class="page-head">
+  <h1>Orders</h1>
+  <p>Create orders and track their status &middot; {{ meta().totalCount }} orders</p>
+</div>
+
+@if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
+
+@if (!auth.isAuthenticated()) {
+  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in (<code>demo</code> / <code>demo12345</code>) to create orders.</div>
+}
+
+<div class="grid">
+  <!-- New order -->
+  <section class="card">
+    <h2>New order</h2>
+    @if (products().length === 0) {
+      <div class="loading"><span class="spinner"></span><span class="muted">Loading products…</span></div>
+    } @else {
+      <table>
+        <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Stock</th><th class="center">Qty</th></tr></thead>
+        <tbody>
+          @for (p of products(); track p.id) {
+            <tr>
+              <td class="pname">{{ p.name }}</td>
+              <td class="num">{{ p.price | currency }}</td>
+              <td class="num">{{ p.stockQuantity }}</td>
+              <td class="center">
+                <div class="stepper">
+                  <button class="step" (click)="decrement(p)" [disabled]="qtyOf(p.id) <= 0">&minus;</button>
+                  <span class="step-val">{{ qtyOf(p.id) }}</span>
+                  <button class="step" (click)="increment(p)" [disabled]="qtyOf(p.id) >= p.stockQuantity">+</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (hasSelection()) {
+        <div class="summary">
+          <span class="muted">{{ itemCount() }} item{{ itemCount() === 1 ? '' : 's' }} selected</span>
+          <span class="summary-right">
+            <span class="summary-total">Total: {{ orderTotal() | currency }}</span>
+            <button class="link" (click)="clearSelection()">Clear</button>
+          </span>
+        </div>
+      }
+
+      <div class="order-form">
+        <input type="text" class="name-input" [(ngModel)]="customerName" placeholder="Customer name" />
+        <button class="primary" (click)="submit()" [disabled]="submitting() || !hasSelection()">{{ submitting() ? 'Creating…' : 'Create order' }}</button>
+      </div>
+    }
+  </section>
+
+  <!-- Orders list -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Recent orders</h2>
+      <select [ngModel]="statusFilter()" (ngModelChange)="onStatusFilterChange($event)">
+        <option value="">All statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Confirmed">Confirmed</option>
+        <option value="Shipped">Shipped</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+
+    @if (orders().length === 0) {
+      <p class="muted">No orders{{ statusFilter() ? ' with status ' + statusFilter() : '' }} yet.</p>
+    } @else {
+      @for (o of orders(); track o.id) {
+        <a class="order" [class.cancelled]="o.status === 'Cancelled'" [routerLink]="['/orders', o.id]">
+          <div class="order-head">
+            <strong>#{{ o.id }} &middot; {{ o.customerName }}</strong>
+            <span class="status" [class]="'status ' + statusClass(o.status)">{{ o.status }}</span>
+          </div>
+          <div class="muted small">{{ o.createdAtUtc | date:'short' }}</div>
+          <ul class="items">
+            @for (it of o.items; track it.productId) {
+              <li><span>{{ it.quantity }} &times; {{ it.productName }}</span><span class="num">{{ it.subtotal | currency }}</span></li>
+            }
+          </ul>
+          <div class="order-foot">
+            <span class="total">Total: {{ o.total | currency }}</span>
+            <span class="view">View →</span>
+          </div>
+        </a>
+      }
+
+      @if (meta().totalPages > 1) {
+        <div class="pager">
+          <button class="link" (click)="goto(-1)" [disabled]="!meta().hasPrevious">‹ Prev</button>
+          <span class="muted">Page {{ meta().page }} of {{ meta().totalPages }}</span>
+          <button class="link" (click)="goto(1)" [disabled]="!meta().hasNext">Next ›</button>
+        </div>
+      }
+    }
+  </section>
+</div>

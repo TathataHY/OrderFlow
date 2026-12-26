@@ -1,0 +1,115 @@
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <p>Live overview of inventory and orders</p>
+</div>
+
+@if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
+
+@if (loading()) {
+  <div class="loading"><span class="spinner"></span><span class="muted">Loading dashboard…</span></div>
+} @else if (data()) {
+  @if (data(); as d) {
+  <!-- Stat tiles -->
+  <div class="stats">
+    <a class="stat" routerLink="/products">
+      <span class="stat-value">{{ d.totalProducts }}</span>
+      <span class="stat-label">Products</span>
+    </a>
+    <a class="stat" routerLink="/orders">
+      <span class="stat-value">{{ d.totalOrders }}</span>
+      <span class="stat-label">Orders</span>
+    </a>
+    <div class="stat">
+      <span class="stat-value">{{ d.revenue | currency }}</span>
+      <span class="stat-label">Revenue</span>
+    </div>
+  </div>
+
+  <div class="charts">
+    <!-- Revenue over time -->
+    <section class="card chart-card">
+      <div class="card-head"><h2>Revenue — last {{ d.revenueByDay.length }} days</h2></div>
+      <div class="chart-body">
+        <svg [attr.viewBox]="'0 0 ' + rev().W + ' ' + rev().H" class="revchart" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Revenue over time">
+          <defs>
+            <linearGradient id="revgrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" class="grad-from" />
+              <stop offset="100%" class="grad-to" />
+            </linearGradient>
+          </defs>
+          <!-- gridlines -->
+          @for (g of rev().grid; track g.y) {
+            <line [attr.x1]="10" [attr.x2]="rev().W - 10" [attr.y1]="g.y" [attr.y2]="g.y" class="grid" vector-effect="non-scaling-stroke" />
+          }
+          <!-- area + line -->
+          <path [attr.d]="rev().area" class="area" />
+          <path [attr.d]="rev().line" class="line" vector-effect="non-scaling-stroke" />
+          <!-- hover + points -->
+          @for (p of rev().pts; track p.date; let i = $index) {
+            @if (hovered() === i) {
+              <line [attr.x1]="p.x" [attr.x2]="p.x" [attr.y1]="16" [attr.y2]="rev().baseY" class="crosshair" vector-effect="non-scaling-stroke" />
+              <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" class="dot" />
+            }
+            <rect [attr.x]="p.x - rev().colW / 2" [attr.y]="16" [attr.width]="rev().colW" [attr.height]="rev().baseY - 16"
+                  class="hit" (mouseenter)="hovered.set(i)" (mouseleave)="hovered.set(null)" />
+          }
+        </svg>
+
+        @if (hovered() !== null && rev().pts[hovered()!]; as hp) {
+          <div class="tip" [style.left.%]="(hp.x / rev().W) * 100">
+            <strong>{{ hp.total | currency }}</strong>
+            <span class="muted small">{{ hp.date }}</span>
+          </div>
+        }
+
+        <div class="axis">
+          <span>{{ shortDate(d.revenueByDay[0].date) }}</span>
+          <span class="muted small">max {{ rev().niceMax | currency }}</span>
+          <span>{{ shortDate(d.revenueByDay[d.revenueByDay.length - 1].date) }}</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Orders by status -->
+    <section class="card chart-card">
+      <div class="card-head"><h2>Orders by status</h2></div>
+      <div class="bars">
+        @for (b of statusBars(); track b.label) {
+          <div class="bar-row">
+            <span class="bar-label">{{ b.label }}</span>
+            <div class="bar-track"><div class="bar-fill" [class]="'bar-fill ' + b.cls" [style.width.%]="b.pct"></div></div>
+            <span class="bar-value">{{ b.value }}</span>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+
+  <!-- Low stock -->
+  <section class="card">
+    <div class="card-head">
+      <h2>Low stock</h2>
+      <a class="link" routerLink="/products">Manage products →</a>
+    </div>
+    @if (d.lowStock.length === 0) {
+      <p class="muted">All products are well stocked. 👍</p>
+    } @else {
+      <table>
+        <thead><tr><th>Product</th><th>SKU</th><th class="num">Stock</th></tr></thead>
+        <tbody>
+          @for (p of d.lowStock; track p.id) {
+            <tr>
+              <td class="pname">{{ p.name }}</td>
+              <td class="muted">{{ p.sku }}</td>
+              <td class="num">
+                @if (p.stockQuantity <= 0) { <span class="badge out">Out of stock</span> }
+                @else { <span class="badge low">{{ p.stockQuantity }} left</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+  }
+}

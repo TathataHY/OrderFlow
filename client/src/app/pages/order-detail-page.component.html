@@ -1,0 +1,45 @@
+<a class="link back" routerLink="/orders">‹ Back to orders</a>
+
+@if (loading()) {
+  <div class="loading"><span class="spinner"></span><span class="muted">Loading order…</span></div>
+} @else if (notFound()) {
+  <section class="card"><p class="muted">Order not found. It may have been removed.</p></section>
+} @else if (order()) {
+  @if (order(); as o) {
+  <section class="card">
+    <div class="detail-head">
+      <h1 style="margin:0;">Order #{{ o.id }}</h1>
+      <span class="status" [class]="'status ' + statusClass(o.status)">{{ o.status }}</span>
+    </div>
+    <div class="meta">{{ o.customerName }} &middot; {{ o.createdAtUtc | date:'medium' }}</div>
+
+    <table>
+      <thead><tr><th>Product</th><th class="num">Unit price</th><th class="num">Qty</th><th class="num">Subtotal</th></tr></thead>
+      <tbody>
+        @for (it of o.items; track it.productId) {
+          <tr>
+            <td class="pname">{{ it.productName }}</td>
+            <td class="num">{{ it.unitPrice | currency }}</td>
+            <td class="num">{{ it.quantity }}</td>
+            <td class="num">{{ it.subtotal | currency }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <div class="totals">Total: {{ o.total | currency }}</div>
+
+    @if (auth.isAuthenticated()) {
+      @if (o.status === 'Confirmed' || o.status === 'Pending') {
+        <div class="actions">
+          @if (o.status === 'Confirmed') {
+            <button class="ship-btn" (click)="ship()" [disabled]="busy()">{{ busy() ? '…' : 'Mark as shipped' }}</button>
+          }
+          <button class="cancel-btn" (click)="cancel()" [disabled]="busy()">{{ busy() ? '…' : 'Cancel order' }}</button>
+        </div>
+      }
+    } @else {
+      <div class="demo-note" style="margin-top:16px;">🔑 Log in to ship or cancel this order.</div>
+    }
+  </section>
+  }
+}

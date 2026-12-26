@@ -59,3 +59,31 @@ export interface AuthResult {
   username: string;
   role: string;
 }
+
+export interface OrdersByStatus {
+  pending: number;
+  confirmed: number;
+  shipped: number;
+  cancelled: number;
+}
+
+export interface RevenuePoint {
+  date: string;
+  total: number;
+}
+
+export interface LowStockItem {
+  id: number;
+  name: string;
+  sku: string;
+  stockQuantity: number;
+}
+
+export interface Dashboard {
+  totalProducts: number;
+  totalOrders: number;
+  revenue: number;
+  ordersByStatus: OrdersByStatus;
+  lowStock: LowStockItem[];
+  revenueByDay: RevenuePoint[];
+}
