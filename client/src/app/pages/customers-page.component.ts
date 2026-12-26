@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { CustomerService } from '../services/customer.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
+import { PageHeaderComponent } from '../shared/page-header.component';
 import { CreateCustomer, Customer, UpdateCustomer } from '../models';
 
 interface PageMeta { page: number; totalPages: number; totalCount: number; hasPrevious: boolean; hasNext: boolean; }
@@ -14,7 +15,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-customers-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent],
   templateUrl: './customers-page.component.html',
   styles: [`
     .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }

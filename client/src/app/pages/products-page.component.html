@@ -1,7 +1,4 @@
-<div class="page-head">
-  <h1>Products</h1>
-  <p>Inventory catalog &middot; {{ meta().totalCount }} products</p>
-</div>
+<app-page-header icon="📦" title="Products">Inventory catalog &middot; {{ meta().totalCount }} products</app-page-header>
 
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 

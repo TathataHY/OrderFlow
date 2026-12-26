@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ProductService } from '../services/product.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
+import { PageHeaderComponent } from '../shared/page-header.component';
 import { CreateProduct, Product, UpdateProduct } from '../models';
 
 type SortKey = 'name' | 'price' | 'stockQuantity';
@@ -15,7 +16,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-products-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PageHeaderComponent],
   templateUrl: './products-page.component.html',
   styles: [`
     .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }

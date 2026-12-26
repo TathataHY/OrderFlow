@@ -1,7 +1,4 @@
-<div class="page-head">
-  <h1>Orders</h1>
-  <p>Create orders and track their status &middot; {{ meta().totalCount }} orders</p>
-</div>
+<app-page-header icon="🧾" title="Orders">Create orders and track their status &middot; {{ meta().totalCount }} orders</app-page-header>
 
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 

@@ -7,6 +7,7 @@ import { CarrierService } from '../services/carrier.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { RealtimeService } from '../services/realtime.service';
+import { PageHeaderComponent } from '../shared/page-header.component';
 import { Carrier, Shipment } from '../models';
 
 interface PageMeta { page: number; totalPages: number; totalCount: number; hasPrevious: boolean; hasNext: boolean; }
@@ -16,12 +17,9 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-shipments-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent],
   template: `
-    <div class="page-head">
-      <h1>Shipments</h1>
-      <p>Deliveries handled by carrier partners &middot; {{ meta().totalCount }} shipments</p>
-    </div>
+    <app-page-header icon="🚚" title="Shipments" [logistics]="true">Deliveries handled by carrier partners &middot; {{ meta().totalCount }} shipments</app-page-header>
 
     <section class="card">
       <div class="toolbar">

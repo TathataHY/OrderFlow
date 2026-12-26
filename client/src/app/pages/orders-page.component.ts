@@ -8,6 +8,7 @@ import { CustomerService } from '../services/customer.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { RealtimeService } from '../services/realtime.service';
+import { PageHeaderComponent } from '../shared/page-header.component';
 import { CreateOrder, Customer, Order, Product } from '../models';
 
 interface PageMeta { page: number; totalPages: number; totalCount: number; hasPrevious: boolean; hasNext: boolean; }
@@ -17,7 +18,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-orders-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent],
   templateUrl: './orders-page.component.html',
   styles: [`
     .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }

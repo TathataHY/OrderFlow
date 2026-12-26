@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { DashboardService } from '../services/dashboard.service';
 import { OrderService } from '../services/order.service';
 import { RealtimeService } from '../services/realtime.service';
+import { PageHeaderComponent } from '../shared/page-header.component';
 import { Dashboard } from '../models';
 
 interface RevPoint { x: number; y: number; date: string; total: number; }
@@ -12,7 +13,7 @@ interface RevPoint { x: number; y: number; date: string; total: number; }
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.css'
 })

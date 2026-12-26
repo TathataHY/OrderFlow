@@ -4,18 +4,16 @@ import { FormsModule } from '@angular/forms';
 import { CarrierService } from '../services/carrier.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
+import { PageHeaderComponent } from '../shared/page-header.component';
 import { Carrier, SaveCarrier } from '../models';
 
 @Component({
   selector: 'app-carriers-page',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PageHeaderComponent],
   template: `
     <div class="head">
-      <div>
-        <h1 style="margin:0;">Carriers</h1>
-        <p class="muted" style="margin:4px 0 0;">Transport partners that deliver shipped orders.</p>
-      </div>
+      <app-page-header icon="🚛" title="Carriers" [logistics]="true" style="margin-bottom:0">Transport partners that deliver shipped orders.</app-page-header>
       @if (auth.isAdmin()) {
         <button (click)="openAdd()">+ New carrier</button>
       }
@@ -66,7 +64,7 @@ import { Carrier, SaveCarrier } from '../models';
     }
   `,
   styles: [`
-    .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
     .carrier-form { background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
     .carrier-form h3 { margin: 0 0 10px; }
     .form-row { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
