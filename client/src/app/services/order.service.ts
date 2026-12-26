@@ -32,4 +32,13 @@ export class OrderService {
   shipOrder(id: number): Observable<Order> {
     return this.http.post<Order>(`${this.url}/${id}/ship`, {});
   }
+
+  /** Public CSV export URL (no auth required), optionally filtered by status / date range. */
+  exportUrl(status?: string, from?: string, to?: string): string {
+    const parts: string[] = [];
+    if (status?.trim()) parts.push(`status=${encodeURIComponent(status.trim())}`);
+    if (from) parts.push(`from=${from}`);
+    if (to) parts.push(`to=${to}`);
+    return `${this.url}/export.csv${parts.length ? '?' + parts.join('&') : ''}`;
+  }
 }

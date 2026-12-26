@@ -8,6 +8,7 @@ public static class OrderMappingExtensions
     public static OrderDto ToDto(this Order order) => new(
         order.Id,
         order.CustomerName,
+        order.CustomerId,
         order.CreatedAtUtc,
         order.Status.ToString(),
         order.Total,

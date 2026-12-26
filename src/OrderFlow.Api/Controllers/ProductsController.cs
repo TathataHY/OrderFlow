@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OrderFlow.Api.Common;
 using OrderFlow.Application.Common.Models;
 using OrderFlow.Application.Products.Commands;
 using OrderFlow.Application.Products.Queries;
@@ -23,7 +24,18 @@ public class ProductsController : ControllerBase
         [FromQuery] string? search = null)
         => Ok(await _mediator.Send(new GetProductsQuery(page, pageSize, search)));
 
-    [Authorize]
+    /// <summary>Download every product (optionally filtered) as a CSV file.</summary>
+    [HttpGet("export.csv")]
+    public async Task<IActionResult> Export([FromQuery] string? search = null)
+    {
+        var products = await _mediator.Send(new ExportProductsQuery(search));
+        var csv = Csv.Build(
+            new[] { "Id", "Name", "SKU", "Price", "Stock" },
+            products.Select(p => new object?[] { p.Id, p.Name, p.Sku, p.Price, p.StockQuantity }));
+        return File(csv, "text/csv", "products.csv");
+    }
+
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<ProductDto>> Create(CreateProductCommand command)
     {
@@ -31,7 +43,7 @@ public class ProductsController : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = product.Id }, product);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPut("{id:int}")]
     public async Task<ActionResult<ProductDto>> Update(int id, UpdateProductCommand command)
     {

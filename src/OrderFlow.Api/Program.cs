@@ -97,7 +97,14 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-    db.Database.Migrate();
+
+    // Production/Postgres runs the real migrations; integration tests on a
+    // non-relational-matching provider (e.g. SQLite) build the schema from the model.
+    if (db.Database.IsNpgsql())
+        await db.Database.MigrateAsync();
+    else
+        await db.Database.EnsureCreatedAsync();
+
     await DbSeeder.SeedAsync(db, passwordHasher);
 }
 

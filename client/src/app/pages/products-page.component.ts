@@ -97,6 +97,13 @@ export class ProductsPageComponent implements OnInit {
     return 'ok';
   }
 
+  downloadCsv(): void {
+    const a = document.createElement('a');
+    a.href = this.productService.exportUrl(this.search());
+    a.download = 'products.csv';
+    a.click();
+  }
+
   openAdd(): void { this.editingId.set(null); this.pName = ''; this.pSku = ''; this.pPrice = 0; this.pStock = 0; this.showForm.set(true); }
   openEdit(p: Product): void { this.editingId.set(p.id); this.pName = p.name; this.pSku = p.sku; this.pPrice = p.price; this.pStock = p.stockQuantity; this.showForm.set(true); }
   cancelForm(): void { this.showForm.set(false); }

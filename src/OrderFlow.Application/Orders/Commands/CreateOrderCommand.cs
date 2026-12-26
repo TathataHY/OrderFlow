@@ -10,8 +10,10 @@ namespace OrderFlow.Application.Orders.Commands;
 
 public record CreateOrderItemDto(int ProductId, int Quantity);
 
-public record CreateOrderCommand(string CustomerName, IReadOnlyList<CreateOrderItemDto> Items)
-    : IRequest<OrderDto>;
+public record CreateOrderCommand(
+    string CustomerName,
+    IReadOnlyList<CreateOrderItemDto> Items,
+    int? CustomerId = null) : IRequest<OrderDto>;
 
 public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, OrderDto>
 {
@@ -21,7 +23,18 @@ public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, OrderDto>
 
     public async Task<OrderDto> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
-        var order = new Order(request.CustomerName);
+        var customerName = request.CustomerName;
+
+        // When a registered customer is chosen, link the order and snapshot its name.
+        if (request.CustomerId is int customerId)
+        {
+            var customer = await _db.Customers
+                .FirstOrDefaultAsync(c => c.Id == customerId, cancellationToken)
+                ?? throw new DomainException($"Customer {customerId} not found.");
+            customerName = customer.Name;
+        }
+
+        var order = new Order(customerName, request.CustomerId);
 
         foreach (var item in request.Items)
         {

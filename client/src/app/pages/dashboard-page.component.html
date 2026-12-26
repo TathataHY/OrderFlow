@@ -3,6 +3,27 @@
   <p>Live overview of inventory and orders</p>
 </div>
 
+<section class="controls">
+  <div class="presets">
+    <button class="link" (click)="preset(7)">7d</button>
+    <button class="link" (click)="preset(14)">14d</button>
+    <button class="link" (click)="preset(30)">30d</button>
+    <button class="link" (click)="preset(90)">90d</button>
+  </div>
+  <div class="range">
+    <input type="date" [(ngModel)]="from" aria-label="From date" />
+    <span class="muted">→</span>
+    <input type="date" [(ngModel)]="to" aria-label="To date" />
+    <button class="primary sm" (click)="applyRange()" [disabled]="!from || !to">Apply</button>
+    @if (activeRange()) { <button class="link" (click)="clearRange()">Clear</button> }
+  </div>
+  <button class="link export" (click)="downloadCsv()">⬇ Export orders CSV</button>
+</section>
+
+@if (activeRange(); as r) {
+  <div class="demo-note" style="margin-bottom:16px;">📅 Showing orders from <strong>{{ r.from }}</strong> to <strong>{{ r.to }}</strong>.</div>
+}
+
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 
 @if (loading()) {

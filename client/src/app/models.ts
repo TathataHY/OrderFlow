@@ -17,6 +17,7 @@ export interface OrderItem {
 export interface Order {
   id: number;
   customerName: string;
+  customerId: number | null;
   createdAtUtc: string;
   status: string;
   total: number;
@@ -31,6 +32,31 @@ export interface CreateOrderItem {
 export interface CreateOrder {
   customerName: string;
   items: CreateOrderItem[];
+  customerId?: number | null;
+}
+
+export interface Customer {
+  id: number;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  createdAtUtc: string;
+  ordersCount: number;
+  totalSpent: number;
+}
+
+export interface CustomerDetail extends Customer {
+  orders: Order[];
+}
+
+export interface CreateCustomer {
+  name: string;
+  email: string | null;
+  phone: string | null;
+}
+
+export interface UpdateCustomer extends CreateCustomer {
+  id: number;
 }
 
 export interface CreateProduct {

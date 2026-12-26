@@ -12,5 +12,6 @@ public interface IAppDbContext
     DbSet<Product> Products { get; }
     DbSet<Order> Orders { get; }
     DbSet<User> Users { get; }
+    DbSet<Customer> Customers { get; }
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

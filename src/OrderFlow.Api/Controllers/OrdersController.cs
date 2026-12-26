@@ -1,6 +1,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using OrderFlow.Api.Common;
 using OrderFlow.Application.Common.Models;
 using OrderFlow.Application.Orders.Commands;
 using OrderFlow.Application.Orders.Queries;
@@ -30,7 +31,24 @@ public class OrdersController : ControllerBase
         return order is null ? NotFound() : Ok(order);
     }
 
-    [Authorize]
+    /// <summary>Download orders (optionally filtered by status and date range) as a CSV file.</summary>
+    [HttpGet("export.csv")]
+    public async Task<IActionResult> Export(
+        [FromQuery] string? status = null,
+        [FromQuery] DateTime? from = null,
+        [FromQuery] DateTime? to = null)
+    {
+        var orders = await _mediator.Send(new ExportOrdersQuery(status, from, to));
+        var csv = Csv.Build(
+            new[] { "Id", "Customer", "Date", "Status", "Items", "Total" },
+            orders.Select(o => new object?[]
+            {
+                o.Id, o.CustomerName, o.CreatedAtUtc, o.Status, o.Items.Sum(i => i.Quantity), o.Total
+            }));
+        return File(csv, "text/csv", "orders.csv");
+    }
+
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<ActionResult<OrderDto>> Create(CreateOrderCommand command)
     {
@@ -38,12 +56,12 @@ public class OrdersController : ControllerBase
         return CreatedAtAction(nameof(GetById), new { id = order.Id }, order);
     }
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost("{id:int}/cancel")]
     public async Task<ActionResult<OrderDto>> Cancel(int id)
         => Ok(await _mediator.Send(new CancelOrderCommand(id)));
 
-    [Authorize]
+    [Authorize(Roles = "Admin")]
     [HttpPost("{id:int}/ship")]
     public async Task<ActionResult<OrderDto>> Ship(int id)
         => Ok(await _mediator.Send(new ShipOrderCommand(id)));

@@ -22,6 +22,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/order-detail-page.component').then((m) => m.OrderDetailPageComponent)
   },
   {
+    path: 'customers',
+    title: 'OrderFlow — Customers',
+    loadComponent: () => import('./pages/customers-page.component').then((m) => m.CustomersPageComponent)
+  },
+  {
+    path: 'customers/:id',
+    title: 'OrderFlow — Customer',
+    loadComponent: () => import('./pages/customer-detail-page.component').then((m) => m.CustomerDetailPageComponent)
+  },
+  {
     path: 'login',
     title: 'OrderFlow — Login',
     loadComponent: () => import('./pages/login-page.component').then((m) => m.LoginPageComponent)

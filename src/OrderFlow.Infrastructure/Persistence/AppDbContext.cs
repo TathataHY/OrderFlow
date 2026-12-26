@@ -11,6 +11,7 @@ public class AppDbContext : DbContext, IAppDbContext
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<Customer> Customers => Set<Customer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +34,21 @@ public class AppDbContext : DbContext, IAppDbContext
                   .HasForeignKey("OrderId")
                   .OnDelete(DeleteBehavior.Cascade);
             entity.Navigation(o => o.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+
+            entity.HasIndex(o => o.CustomerId);
+            entity.HasOne<Customer>()
+                  .WithMany()
+                  .HasForeignKey(o => o.CustomerId)
+                  .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<Customer>(entity =>
+        {
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Name).IsRequired().HasMaxLength(120);
+            entity.Property(c => c.Email).HasMaxLength(160);
+            entity.Property(c => c.Phone).HasMaxLength(40);
+            entity.HasIndex(c => c.Name);
         });
 
         modelBuilder.Entity<OrderItem>(entity =>

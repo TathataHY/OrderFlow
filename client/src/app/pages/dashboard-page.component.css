@@ -63,3 +63,18 @@ a.stat:hover { border-color: var(--green); transform: translateY(-1px); }
 .c-green { background: var(--chart-green); }
 .c-blue { background: var(--chart-blue); }
 .c-red { background: var(--chart-red); }
+
+/* Date-range + export toolbar */
+.controls {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  margin-bottom: 16px; padding: 10px 14px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+}
+.controls .presets { display: inline-flex; gap: 4px; }
+.controls .range { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.controls .range input[type="date"] {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); padding: 5px 8px; font: inherit;
+}
+.controls .export { margin-left: auto; }
+.primary.sm { padding: 5px 12px; font-size: 13px; }

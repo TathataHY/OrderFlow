@@ -4,9 +4,10 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ProductService } from '../services/product.service';
 import { OrderService } from '../services/order.service';
+import { CustomerService } from '../services/customer.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
-import { CreateOrder, Order, Product } from '../models';
+import { CreateOrder, Customer, Order, Product } from '../models';
 
 interface PageMeta { page: number; totalPages: number; totalCount: number; hasPrevious: boolean; hasNext: boolean; }
 const EMPTY_META: PageMeta = { page: 1, totalPages: 1, totalCount: 0, hasPrevious: false, hasNext: false };
@@ -23,7 +24,10 @@ const PAGE_SIZE = 10;
     .summary { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding: 12px 14px; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px; }
     .summary-right { display: inline-flex; align-items: center; gap: 12px; }
     .summary-total { font-weight: 700; color: var(--green); font-size: 16px; }
-    .order-form { display: flex; gap: 10px; margin-top: 14px; }
+    .customer-pick { margin-top: 14px; }
+    .customer-pick select { width: 100%; }
+    .head-actions { display: inline-flex; align-items: center; gap: 10px; }
+    .order-form { display: flex; gap: 10px; margin-top: 10px; }
     .order-form .name-input { flex: 1; }
     .order { display: block; text-decoration: none; color: inherit; border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; background: var(--card-2); transition: border-color 0.12s; }
     .order:hover { border-color: var(--green); }
@@ -39,17 +43,21 @@ const PAGE_SIZE = 10;
 export class OrdersPageComponent implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly orderService = inject(OrderService);
+  private readonly customerService = inject(CustomerService);
   readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
 
   readonly products = signal<Product[]>([]);
   readonly orders = signal<Order[]>([]);
+  readonly customers = signal<Customer[]>([]);
   readonly meta = signal<PageMeta>(EMPTY_META);
   readonly loadError = signal<string | null>(null);
   readonly statusFilter = signal('');
   readonly submitting = signal(false);
   readonly quantities = signal<Record<number, number>>({});
   customerName = '';
+  /** '' = walk-in (type a name); otherwise the chosen customer id (as a string from the select). */
+  selectedCustomerId = '';
 
   readonly orderTotal = computed(() => {
     const q = this.quantities();
@@ -61,6 +69,10 @@ export class OrdersPageComponent implements OnInit {
   ngOnInit(): void {
     this.loadProducts();
     this.loadOrders(1);
+    this.customerService.getCustomers(1, 100).subscribe({
+      next: (res) => this.customers.set(res.items),
+      error: () => { /* non-blocking: walk-in orders still work */ }
+    });
   }
 
   loadProducts(): void {
@@ -91,19 +103,33 @@ export class OrdersPageComponent implements OnInit {
 
   statusClass(status: string): string { return 's-' + status.toLowerCase(); }
 
+  downloadCsv(): void {
+    const a = document.createElement('a');
+    a.href = this.orderService.exportUrl(this.statusFilter());
+    a.download = 'orders.csv';
+    a.click();
+  }
+
   submit(): void {
-    if (!this.auth.isAuthenticated()) { this.toast.show('Log in (demo) to create orders.', 'error'); return; }
+    if (!this.auth.isAdmin()) { this.toast.show('Log in as demo (Admin) to create orders.', 'error'); return; }
     const q = this.quantities();
     const items = this.products().filter((p) => (q[p.id] ?? 0) > 0).map((p) => ({ productId: p.id, quantity: q[p.id] }));
-    if (!this.customerName.trim()) { this.toast.show('Please enter a customer name.', 'error'); return; }
+
+    // Either a registered customer is chosen, or a walk-in name is typed.
+    const chosen = this.selectedCustomerId
+      ? this.customers().find((c) => c.id === Number(this.selectedCustomerId))
+      : undefined;
+    const name = chosen ? chosen.name : this.customerName.trim();
+    if (!name) { this.toast.show('Choose a customer or enter a name.', 'error'); return; }
     if (items.length === 0) { this.toast.show('Add at least one product with a quantity.', 'error'); return; }
 
-    const dto: CreateOrder = { customerName: this.customerName.trim(), items };
+    const dto: CreateOrder = { customerName: name, items, customerId: chosen ? chosen.id : null };
     this.submitting.set(true);
     this.orderService.createOrder(dto).subscribe({
       next: (order) => {
         this.toast.show(`Order #${order.id} created — total $${order.total.toFixed(2)}.`, 'success');
         this.customerName = '';
+        this.selectedCustomerId = '';
         this.quantities.set({});
         this.submitting.set(false);
         this.loadProducts();

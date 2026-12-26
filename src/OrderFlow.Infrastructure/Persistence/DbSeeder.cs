@@ -16,10 +16,21 @@ public static class DbSeeder
                 new Product("USB-C Hub", "ACC-004", 34.50m, 60));
         }
 
-        // Demo account so the protected (write) endpoints can be exercised.
+        if (!db.Customers.Any())
+        {
+            db.Customers.AddRange(
+                new Customer("Acme Corp", "orders@acme.example", "+56 2 2345 6789"),
+                new Customer("Beltran Cafe", "hola@beltrancafe.example", "+56 9 8765 4321"),
+                new Customer("Delta Logistics", "compras@deltalog.example", null),
+                new Customer("Nova Studio", "hi@novastudio.example", "+56 9 1122 3344"));
+        }
+
+        // Demo accounts so the protected (write) endpoints can be exercised, and the
+        // Admin/Viewer role split can be seen: demo = Admin (full access), viewer = read-only.
         if (!db.Users.Any())
         {
             db.Users.Add(new User("demo", passwordHasher.Hash("demo12345"), "Admin"));
+            db.Users.Add(new User("viewer", passwordHasher.Hash("viewer12345"), "Viewer"));
         }
 
         await db.SaveChangesAsync();

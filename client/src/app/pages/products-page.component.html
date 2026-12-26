@@ -6,15 +6,18 @@
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 
 @if (!auth.isAuthenticated()) {
-  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in (<code>demo</code> / <code>demo12345</code>) to add or edit products.</div>
+  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in as <code>demo</code> (Admin) to add or edit products.</div>
+} @else if (!auth.isAdmin()) {
+  <div class="demo-note" style="margin-bottom:16px;">👁️ You are signed in as <strong>viewer</strong> (read-only). Log in as <code>demo</code> to make changes.</div>
 }
 
 <section class="card">
   <div class="toolbar">
     <input type="search" class="search" [ngModel]="search()" (ngModelChange)="onSearchChange($event)" placeholder="Search by name or SKU…" />
-    @if (auth.isAuthenticated()) {
+    @if (auth.isAdmin()) {
       <button class="primary" (click)="openAdd()">+ Add product</button>
     }
+    <button class="link" (click)="downloadCsv()">⬇ Export CSV</button>
     <button class="link" (click)="load(meta().page)" [disabled]="loading()">Refresh</button>
   </div>
 
@@ -46,7 +49,7 @@
           <th>SKU</th>
           <th class="num sortable" (click)="toggleSort('price')">Price {{ sortIcon('price') }}</th>
           <th class="num sortable" (click)="toggleSort('stockQuantity')">Stock {{ sortIcon('stockQuantity') }}</th>
-          @if (auth.isAuthenticated()) { <th></th> }
+          @if (auth.isAdmin()) { <th></th> }
         </tr>
       </thead>
       <tbody>
@@ -60,12 +63,12 @@
               @else if (stockLevel(p) === 'low') { <span class="badge low">{{ p.stockQuantity }} left</span> }
               @else { {{ p.stockQuantity }} }
             </td>
-            @if (auth.isAuthenticated()) {
+            @if (auth.isAdmin()) {
               <td class="center"><button class="link" (click)="openEdit(p)">Edit</button></td>
             }
           </tr>
         } @empty {
-          <tr><td [attr.colspan]="auth.isAuthenticated() ? 5 : 4" class="muted center">No products found.</td></tr>
+          <tr><td [attr.colspan]="auth.isAdmin() ? 5 : 4" class="muted center">No products found.</td></tr>
         }
       </tbody>
     </table>

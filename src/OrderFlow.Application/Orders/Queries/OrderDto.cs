@@ -5,6 +5,7 @@ public record OrderItemDto(int ProductId, string ProductName, decimal UnitPrice,
 public record OrderDto(
     int Id,
     string CustomerName,
+    int? CustomerId,
     DateTime CreatedAtUtc,
     string Status,
     decimal Total,

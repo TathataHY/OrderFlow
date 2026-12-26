@@ -12,7 +12,10 @@ import { ToastService } from '../services/toast.service';
     <div class="login-wrap">
       <div class="card login-card">
         <h2>Sign in</h2>
-        <p class="muted small">Demo account — use the button or type <code>demo</code> / <code>demo12345</code>.</p>
+        <p class="muted small">
+          Two demo roles: <code>demo</code> / <code>demo12345</code> (Admin — full access)
+          and <code>viewer</code> / <code>viewer12345</code> (read-only).
+        </p>
 
         <label class="field">
           <span>Username</span>
@@ -25,7 +28,8 @@ import { ToastService } from '../services/toast.service';
 
         <div class="actions">
           <button class="primary" (click)="submit()" [disabled]="loading()">{{ loading() ? 'Signing in…' : 'Sign in' }}</button>
-          <button class="link" (click)="useDemo()" [disabled]="loading()">Use demo</button>
+          <button class="link" (click)="useDemo()" [disabled]="loading()">Use demo (Admin)</button>
+          <button class="link" (click)="useViewer()" [disabled]="loading()">Use viewer</button>
         </div>
       </div>
     </div>
@@ -71,6 +75,12 @@ export class LoginPageComponent {
   useDemo(): void {
     this.username = 'demo';
     this.password = 'demo12345';
+    this.submit();
+  }
+
+  useViewer(): void {
+    this.username = 'viewer';
+    this.password = 'viewer12345';
     this.submit();
   }
 }

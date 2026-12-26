@@ -13,6 +13,10 @@ public class Order
 
     public int Id { get; private set; }
     public string CustomerName { get; private set; } = string.Empty;
+
+    /// <summary>Optional link to a registered <see cref="Customer"/>. Null for walk-in / free-text orders.</summary>
+    public int? CustomerId { get; private set; }
+
     public DateTime CreatedAtUtc { get; private set; }
     public OrderStatus Status { get; private set; }
 
@@ -22,12 +26,13 @@ public class Order
     // EF Core
     private Order() { }
 
-    public Order(string customerName)
+    public Order(string customerName, int? customerId = null)
     {
         if (string.IsNullOrWhiteSpace(customerName))
             throw new DomainException("Customer name is required.");
 
-        CustomerName = customerName;
+        CustomerName = customerName.Trim();
+        CustomerId = customerId;
         CreatedAtUtc = DateTime.UtcNow;
         Status = OrderStatus.Pending;
     }

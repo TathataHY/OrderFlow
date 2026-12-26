@@ -16,6 +16,7 @@ import { ToastService } from '../services/toast.service';
         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
         <a routerLink="/products" routerLinkActive="active">Products</a>
         <a routerLink="/orders" routerLinkActive="active">Orders</a>
+        <a routerLink="/customers" routerLinkActive="active">Customers</a>
       </div>
 
       <div class="right">

@@ -1,7 +1,9 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../services/dashboard.service';
+import { OrderService } from '../services/order.service';
 import { Dashboard } from '../models';
 
 interface RevPoint { x: number; y: number; date: string; total: number; }
@@ -9,17 +11,23 @@ interface RevPoint { x: number; y: number; date: string; total: number; }
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.css'
 })
 export class DashboardPageComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
+  private readonly orderService = inject(OrderService);
 
   readonly data = signal<Dashboard | null>(null);
   readonly loading = signal(true);
   readonly loadError = signal<string | null>(null);
   readonly hovered = signal<number | null>(null);
+
+  // Date range (empty = default trailing 14 days / all orders).
+  from = '';
+  to = '';
+  readonly activeRange = signal<{ from: string; to: string } | null>(null);
 
   // Revenue area/line geometry (single series).
   readonly rev = computed(() => {
@@ -56,11 +64,41 @@ export class DashboardPageComponent implements OnInit {
     return rows.map((r) => ({ ...r, pct: (r.value / max) * 100 }));
   });
 
-  ngOnInit(): void {
-    this.dashboardService.getDashboard().subscribe({
+  ngOnInit(): void { this.reload(); }
+
+  private reload(): void {
+    this.loading.set(true);
+    this.loadError.set(null);
+    const from = this.from || undefined;
+    const to = this.to || undefined;
+    this.activeRange.set(from && to ? { from, to } : null);
+    this.dashboardService.getDashboard(from, to).subscribe({
       next: (d) => { this.data.set(d); this.loading.set(false); },
       error: () => { this.loadError.set('Could not reach the API. It runs on a free tier and may take ~50s to wake up — reload in a moment.'); this.loading.set(false); }
     });
+  }
+
+  applyRange(): void {
+    if (this.from && this.to && this.from > this.to) { [this.from, this.to] = [this.to, this.from]; }
+    this.reload();
+  }
+
+  preset(days: number): void {
+    const today = new Date();
+    const from = new Date();
+    from.setDate(today.getDate() - (days - 1));
+    this.to = today.toISOString().slice(0, 10);
+    this.from = from.toISOString().slice(0, 10);
+    this.reload();
+  }
+
+  clearRange(): void { this.from = ''; this.to = ''; this.reload(); }
+
+  downloadCsv(): void {
+    const a = document.createElement('a');
+    a.href = this.orderService.exportUrl(undefined, this.from || undefined, this.to || undefined);
+    a.download = 'orders.csv';
+    a.click();
   }
 
   shortDate(iso: string): string {

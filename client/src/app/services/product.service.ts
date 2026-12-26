@@ -24,4 +24,10 @@ export class ProductService {
   updateProduct(product: UpdateProduct): Observable<Product> {
     return this.http.put<Product>(`${this.url}/${product.id}`, product);
   }
+
+  /** Public CSV export URL (no auth required), optionally filtered by search. */
+  exportUrl(search?: string): string {
+    const q = search?.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+    return `${this.url}/export.csv${q}`;
+  }
 }

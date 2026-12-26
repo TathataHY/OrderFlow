@@ -6,7 +6,9 @@
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 
 @if (!auth.isAuthenticated()) {
-  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in (<code>demo</code> / <code>demo12345</code>) to create orders.</div>
+  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in as <code>demo</code> (Admin) to create orders.</div>
+} @else if (!auth.isAdmin()) {
+  <div class="demo-note" style="margin-bottom:16px;">👁️ You are signed in as <strong>viewer</strong> (read-only).</div>
 }
 
 <div class="grid">
@@ -46,8 +48,18 @@
         </div>
       }
 
+      <div class="customer-pick">
+        <select [(ngModel)]="selectedCustomerId" aria-label="Customer">
+          <option value="">— Walk-in (type a name) —</option>
+          @for (c of customers(); track c.id) {
+            <option [value]="c.id">{{ c.name }}</option>
+          }
+        </select>
+      </div>
       <div class="order-form">
-        <input type="text" class="name-input" [(ngModel)]="customerName" placeholder="Customer name" />
+        <input type="text" class="name-input" [(ngModel)]="customerName"
+               [disabled]="!!selectedCustomerId"
+               [placeholder]="selectedCustomerId ? 'Using selected customer' : 'Customer name'" />
         <button class="primary" (click)="submit()" [disabled]="submitting() || !hasSelection()">{{ submitting() ? 'Creating…' : 'Create order' }}</button>
       </div>
     }
@@ -57,13 +69,16 @@
   <section class="card">
     <div class="card-head">
       <h2>Recent orders</h2>
-      <select [ngModel]="statusFilter()" (ngModelChange)="onStatusFilterChange($event)">
-        <option value="">All statuses</option>
-        <option value="Pending">Pending</option>
-        <option value="Confirmed">Confirmed</option>
-        <option value="Shipped">Shipped</option>
-        <option value="Cancelled">Cancelled</option>
-      </select>
+      <span class="head-actions">
+        <select [ngModel]="statusFilter()" (ngModelChange)="onStatusFilterChange($event)">
+          <option value="">All statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Shipped">Shipped</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button class="link" (click)="downloadCsv()">⬇ CSV</button>
+      </span>
     </div>
 
     @if (orders().length === 0) {
