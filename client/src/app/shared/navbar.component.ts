@@ -3,6 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ThemeService } from '../services/theme.service';
 import { ToastService } from '../services/toast.service';
+import { RealtimeService } from '../services/realtime.service';
 
 @Component({
   selector: 'app-navbar',
@@ -20,6 +21,9 @@ import { ToastService } from '../services/toast.service';
       </div>
 
       <div class="right">
+        <span class="live" [class.on]="realtime.connected()" [title]="realtime.connected() ? 'Real-time connected' : 'Reconnecting…'">
+          <span class="live-dot"></span>Live
+        </span>
         <div class="theme-seg" role="group" aria-label="Theme">
           <button type="button" [class.on]="theme.mode() === 'system'"
             (click)="theme.setMode('system')" title="Match system" aria-label="System theme">🖥️</button>
@@ -74,11 +78,17 @@ import { ToastService } from '../services/toast.service';
       font-weight: 700; font-size: 14px; padding: 7px 14px; border-radius: 8px;
     }
     .link { background: transparent; border: none; color: var(--green); font-weight: 600; cursor: pointer; font-size: 14px; }
+    .live { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
+    .live.on { color: var(--green); }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+    .live.on .live-dot { background: var(--green); box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 70%, transparent); animation: pulse 1.8s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--green) 55%, transparent); } 70% { box-shadow: 0 0 0 6px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
   `]
 })
 export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
+  readonly realtime = inject(RealtimeService);
   private readonly toast = inject(ToastService);
 
   logout(): void {

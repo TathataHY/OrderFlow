@@ -1,16 +1,26 @@
 using System.Text;
+using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using OrderFlow.Api.Auth;
 using OrderFlow.Api.Middleware;
+using OrderFlow.Api.Realtime;
 using OrderFlow.Application;
 using OrderFlow.Application.Common.Interfaces;
 using OrderFlow.Infrastructure;
 using OrderFlow.Infrastructure.Persistence;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Structured logging (console; readable in the Render log stream).
+builder.Host.UseSerilog((context, config) => config
+    .ReadFrom.Configuration(context.Configuration)
+    .Enrich.FromLogContext()
+    .WriteTo.Console());
 
 // Hosts such as Render inject the port to listen on via the PORT env var.
 var port = Environment.GetEnvironmentVariable("PORT");
@@ -47,6 +57,15 @@ builder.Services
 builder.Services.AddAuthorization();
 
 builder.Services.AddControllers();
+
+// Real-time order updates over SignalR.
+builder.Services.AddSignalR();
+builder.Services.AddScoped<IOrderNotifier, SignalROrderNotifier>();
+
+// Liveness/readiness probe, including a real database connectivity check.
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<AppDbContext>("database");
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -79,6 +98,8 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+app.UseSerilogRequestLogging();
+
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 // Swagger is kept on in every environment so the live demo backend is browsable.
@@ -91,6 +112,21 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<OrdersHub>("/hubs/orders");
+
+// Health/readiness endpoint with a small JSON body (used by uptime checks).
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = async (ctx, report) =>
+    {
+        ctx.Response.ContentType = "application/json";
+        await ctx.Response.WriteAsync(JsonSerializer.Serialize(new
+        {
+            status = report.Status.ToString(),
+            checks = report.Entries.Select(e => new { name = e.Key, status = e.Value.Status.ToString() })
+        }));
+    }
+});
 
 // Apply migrations and seed sample data on startup (demo convenience).
 using (var scope = app.Services.CreateScope())

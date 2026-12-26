@@ -1,9 +1,10 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { DashboardService } from '../services/dashboard.service';
 import { OrderService } from '../services/order.service';
+import { RealtimeService } from '../services/realtime.service';
 import { Dashboard } from '../models';
 
 interface RevPoint { x: number; y: number; date: string; total: number; }
@@ -18,6 +19,16 @@ interface RevPoint { x: number; y: number; date: string; total: number; }
 export class DashboardPageComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly orderService = inject(OrderService);
+  private readonly realtime = inject(RealtimeService);
+
+  constructor() {
+    // Live refresh: reload whenever an order changes anywhere.
+    let seen = 0;
+    effect(() => {
+      const n = this.realtime.events();
+      if (n !== seen) { seen = n; if (n > 0) this.reload(); }
+    });
+  }
 
   readonly data = signal<Dashboard | null>(null);
   readonly loading = signal(true);

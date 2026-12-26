@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -7,6 +7,7 @@ import { OrderService } from '../services/order.service';
 import { CustomerService } from '../services/customer.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
+import { RealtimeService } from '../services/realtime.service';
 import { CreateOrder, Customer, Order, Product } from '../models';
 
 interface PageMeta { page: number; totalPages: number; totalCount: number; hasPrevious: boolean; hasNext: boolean; }
@@ -46,6 +47,16 @@ export class OrdersPageComponent implements OnInit {
   private readonly customerService = inject(CustomerService);
   readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly realtime = inject(RealtimeService);
+
+  constructor() {
+    // Live refresh: when any order changes, reload the list and stock.
+    let seen = 0;
+    effect(() => {
+      const n = this.realtime.events();
+      if (n !== seen) { seen = n; if (n > 0) { this.loadOrders(this.meta().page); this.loadProducts(); } }
+    });
+  }
 
   readonly products = signal<Product[]>([]);
   readonly orders = signal<Order[]>([]);

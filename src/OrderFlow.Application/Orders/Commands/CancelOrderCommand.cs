@@ -11,8 +11,13 @@ public record CancelOrderCommand(int OrderId) : IRequest<OrderDto>;
 public class CancelOrderHandler : IRequestHandler<CancelOrderCommand, OrderDto>
 {
     private readonly IAppDbContext _db;
+    private readonly IOrderNotifier _notifier;
 
-    public CancelOrderHandler(IAppDbContext db) => _db = db;
+    public CancelOrderHandler(IAppDbContext db, IOrderNotifier notifier)
+    {
+        _db = db;
+        _notifier = notifier;
+    }
 
     public async Task<OrderDto> Handle(CancelOrderCommand request, CancellationToken cancellationToken)
     {
@@ -34,6 +39,7 @@ public class CancelOrderHandler : IRequestHandler<CancelOrderCommand, OrderDto>
 
         await _db.SaveChangesAsync(cancellationToken);
 
+        await _notifier.OrderChanged(order.Id, order.Status.ToString(), "cancelled", cancellationToken);
         return order.ToDto();
     }
 }

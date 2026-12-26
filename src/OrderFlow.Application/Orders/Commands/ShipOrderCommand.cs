@@ -11,8 +11,13 @@ public record ShipOrderCommand(int OrderId) : IRequest<OrderDto>;
 public class ShipOrderHandler : IRequestHandler<ShipOrderCommand, OrderDto>
 {
     private readonly IAppDbContext _db;
+    private readonly IOrderNotifier _notifier;
 
-    public ShipOrderHandler(IAppDbContext db) => _db = db;
+    public ShipOrderHandler(IAppDbContext db, IOrderNotifier notifier)
+    {
+        _db = db;
+        _notifier = notifier;
+    }
 
     public async Task<OrderDto> Handle(ShipOrderCommand request, CancellationToken cancellationToken)
     {
@@ -25,6 +30,7 @@ public class ShipOrderHandler : IRequestHandler<ShipOrderCommand, OrderDto>
 
         await _db.SaveChangesAsync(cancellationToken);
 
+        await _notifier.OrderChanged(order.Id, order.Status.ToString(), "shipped", cancellationToken);
         return order.ToDto();
     }
 }

@@ -6,8 +6,8 @@ using OrderFlow.Domain.Exceptions;
 namespace OrderFlow.Api.Middleware;
 
 /// <summary>
-/// Translates domain and validation errors into clean JSON responses
-/// so controllers stay thin and consistent.
+/// Translates domain and validation errors into RFC-7807 problem+json responses,
+/// keeping a legacy <c>errors</c> array so existing clients keep working.
 /// </summary>
 public class ExceptionHandlingMiddleware
 {
@@ -28,24 +28,37 @@ public class ExceptionHandlingMiddleware
         }
         catch (ValidationException ex)
         {
-            await WriteError(context, HttpStatusCode.BadRequest, ex.Errors.Select(e => e.ErrorMessage));
+            await WriteProblem(context, HttpStatusCode.BadRequest, "Validation failed",
+                ex.Errors.Select(e => e.ErrorMessage).ToArray());
         }
         catch (DomainException ex)
         {
-            await WriteError(context, HttpStatusCode.BadRequest, new[] { ex.Message });
+            await WriteProblem(context, HttpStatusCode.BadRequest, "Request could not be processed",
+                new[] { ex.Message });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception");
-            await WriteError(context, HttpStatusCode.InternalServerError, new[] { "An unexpected error occurred." });
+            await WriteProblem(context, HttpStatusCode.InternalServerError, "Unexpected error",
+                new[] { "An unexpected error occurred." });
         }
     }
 
-    private static async Task WriteError(HttpContext context, HttpStatusCode status, IEnumerable<string> errors)
+    private static async Task WriteProblem(HttpContext context, HttpStatusCode status, string title, string[] errors)
     {
-        context.Response.ContentType = "application/json";
+        context.Response.ContentType = "application/problem+json";
         context.Response.StatusCode = (int)status;
-        var payload = JsonSerializer.Serialize(new { errors });
-        await context.Response.WriteAsync(payload);
+
+        var problem = new
+        {
+            type = $"https://httpstatuses.io/{(int)status}",
+            title,
+            status = (int)status,
+            detail = errors.FirstOrDefault(),
+            traceId = context.TraceIdentifier,
+            errors // legacy extension member, kept for existing clients
+        };
+
+        await context.Response.WriteAsync(JsonSerializer.Serialize(problem));
     }
 }

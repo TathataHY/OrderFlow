@@ -28,7 +28,7 @@ public class GetDashboardHandlerTests
         var productA = await db.Products.FirstAsync();
 
         // One confirmed order worth 10 * 3 = 30.
-        await new CreateOrderHandler(db).Handle(
+        await new CreateOrderHandler(db, TestNotifier.Instance).Handle(
             new CreateOrderCommand("Buyer", new[] { new CreateOrderItemDto(productA.Id, 3) }),
             CancellationToken.None);
 

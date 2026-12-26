@@ -25,11 +25,11 @@ public class ShipOrderHandlerTests
         db.Products.Add(product);
         await db.SaveChangesAsync();
 
-        var created = await new CreateOrderHandler(db).Handle(
+        var created = await new CreateOrderHandler(db, TestNotifier.Instance).Handle(
             new CreateOrderCommand("Bob", new[] { new CreateOrderItemDto(product.Id, 1) }),
             CancellationToken.None);
 
-        var result = await new ShipOrderHandler(db).Handle(
+        var result = await new ShipOrderHandler(db, TestNotifier.Instance).Handle(
             new ShipOrderCommand(created.Id), CancellationToken.None);
 
         Assert.Equal("Shipped", result.Status);
@@ -41,6 +41,6 @@ public class ShipOrderHandlerTests
         await using var db = NewInMemoryDb();
 
         await Assert.ThrowsAsync<DomainException>(() =>
-            new ShipOrderHandler(db).Handle(new ShipOrderCommand(999), CancellationToken.None));
+            new ShipOrderHandler(db, TestNotifier.Instance).Handle(new ShipOrderCommand(999), CancellationToken.None));
     }
 }

@@ -26,11 +26,11 @@ public class CancelOrderHandlerTests
         await db.SaveChangesAsync();
 
         // Create an order that reserves 3 units (stock 10 -> 7).
-        var created = await new CreateOrderHandler(db).Handle(
+        var created = await new CreateOrderHandler(db, TestNotifier.Instance).Handle(
             new CreateOrderCommand("Bob", new[] { new CreateOrderItemDto(product.Id, 3) }),
             CancellationToken.None);
 
-        var result = await new CancelOrderHandler(db).Handle(
+        var result = await new CancelOrderHandler(db, TestNotifier.Instance).Handle(
             new CancelOrderCommand(created.Id), CancellationToken.None);
 
         Assert.Equal("Cancelled", result.Status);
@@ -46,15 +46,15 @@ public class CancelOrderHandlerTests
         db.Products.Add(product);
         await db.SaveChangesAsync();
 
-        var created = await new CreateOrderHandler(db).Handle(
+        var created = await new CreateOrderHandler(db, TestNotifier.Instance).Handle(
             new CreateOrderCommand("Bob", new[] { new CreateOrderItemDto(product.Id, 2) }),
             CancellationToken.None);
 
-        await new CancelOrderHandler(db).Handle(
+        await new CancelOrderHandler(db, TestNotifier.Instance).Handle(
             new CancelOrderCommand(created.Id), CancellationToken.None);
 
         await Assert.ThrowsAsync<DomainException>(() =>
-            new CancelOrderHandler(db).Handle(
+            new CancelOrderHandler(db, TestNotifier.Instance).Handle(
                 new CancelOrderCommand(created.Id), CancellationToken.None));
     }
 
@@ -64,7 +64,7 @@ public class CancelOrderHandlerTests
         await using var db = NewInMemoryDb();
 
         await Assert.ThrowsAsync<DomainException>(() =>
-            new CancelOrderHandler(db).Handle(
+            new CancelOrderHandler(db, TestNotifier.Instance).Handle(
                 new CancelOrderCommand(999), CancellationToken.None));
     }
 }

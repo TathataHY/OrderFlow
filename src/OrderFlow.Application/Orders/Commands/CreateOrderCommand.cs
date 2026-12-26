@@ -18,8 +18,13 @@ public record CreateOrderCommand(
 public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, OrderDto>
 {
     private readonly IAppDbContext _db;
+    private readonly IOrderNotifier _notifier;
 
-    public CreateOrderHandler(IAppDbContext db) => _db = db;
+    public CreateOrderHandler(IAppDbContext db, IOrderNotifier notifier)
+    {
+        _db = db;
+        _notifier = notifier;
+    }
 
     public async Task<OrderDto> Handle(CreateOrderCommand request, CancellationToken cancellationToken)
     {
@@ -51,6 +56,7 @@ public class CreateOrderHandler : IRequestHandler<CreateOrderCommand, OrderDto>
         _db.Orders.Add(order);
         await _db.SaveChangesAsync(cancellationToken);
 
+        await _notifier.OrderChanged(order.Id, order.Status.ToString(), "created", cancellationToken);
         return order.ToDto();
     }
 }

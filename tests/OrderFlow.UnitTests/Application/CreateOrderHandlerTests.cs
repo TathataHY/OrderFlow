@@ -25,7 +25,7 @@ public class CreateOrderHandlerTests
         db.Products.Add(product);
         await db.SaveChangesAsync();
 
-        var handler = new CreateOrderHandler(db);
+        var handler = new CreateOrderHandler(db, TestNotifier.Instance);
         var command = new CreateOrderCommand("Bob", new[] { new CreateOrderItemDto(product.Id, 3) });
 
         var result = await handler.Handle(command, CancellationToken.None);
@@ -45,7 +45,7 @@ public class CreateOrderHandlerTests
         db.Products.Add(product);
         await db.SaveChangesAsync();
 
-        var handler = new CreateOrderHandler(db);
+        var handler = new CreateOrderHandler(db, TestNotifier.Instance);
         var command = new CreateOrderCommand("Bob", new[] { new CreateOrderItemDto(product.Id, 5) });
 
         await Assert.ThrowsAsync<DomainException>(
@@ -57,7 +57,7 @@ public class CreateOrderHandlerTests
     {
         await using var db = NewInMemoryDb();
 
-        var handler = new CreateOrderHandler(db);
+        var handler = new CreateOrderHandler(db, TestNotifier.Instance);
         var command = new CreateOrderCommand("Bob", new[] { new CreateOrderItemDto(999, 1) });
 
         await Assert.ThrowsAsync<DomainException>(
