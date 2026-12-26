@@ -1,9 +1,11 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from './services/product.service';
 import { OrderService } from './services/order.service';
 import { Product, Order, CreateOrder } from './models';
+
+type StockLevel = 'out' | 'low' | 'ok';
 
 @Component({
   selector: 'app-root',
@@ -19,12 +21,29 @@ export class AppComponent implements OnInit {
   readonly products = signal<Product[]>([]);
   readonly orders = signal<Order[]>([]);
   readonly loading = signal(false);
+  readonly slowLoading = signal(false);
   readonly submitting = signal(false);
   readonly error = signal<string | null>(null);
   readonly success = signal<string | null>(null);
 
+  readonly quantities = signal<Record<number, number>>({});
   customerName = '';
-  quantities: Record<number, number | null> = {};
+
+  private slowTimer: ReturnType<typeof setTimeout> | null = null;
+
+  /** Running total of the current selection. */
+  readonly orderTotal = computed(() => {
+    const q = this.quantities();
+    return this.products().reduce((sum, p) => sum + (q[p.id] ?? 0) * p.price, 0);
+  });
+
+  /** Number of units currently selected. */
+  readonly itemCount = computed(() => {
+    const q = this.quantities();
+    return Object.values(q).reduce((n, v) => n + (v ?? 0), 0);
+  });
+
+  readonly hasSelection = computed(() => this.itemCount() > 0);
 
   ngOnInit(): void {
     this.loadAll();
@@ -33,35 +52,67 @@ export class AppComponent implements OnInit {
   loadAll(): void {
     this.loading.set(true);
     this.error.set(null);
+    this.slowLoading.set(false);
+    if (this.slowTimer) clearTimeout(this.slowTimer);
+    // The free-tier API can cold-start; after a short wait, reassure the user.
+    this.slowTimer = setTimeout(() => {
+      if (this.loading()) this.slowLoading.set(true);
+    }, 2500);
 
     this.productService.getProducts().subscribe({
       next: (products) => {
         this.products.set(products);
-        this.loading.set(false);
+        this.stopLoading();
       },
       error: () => {
-        this.error.set('Could not reach the API. Make sure the backend is running and reachable.');
-        this.loading.set(false);
+        this.error.set('Could not reach the API. It runs on a free tier and may be waking up — give it a moment and hit Refresh.');
+        this.stopLoading();
       }
     });
 
     this.orderService.getOrders().subscribe({
       next: (orders) => this.orders.set(orders),
-      error: () => { /* products error already surfaced */ }
+      error: () => { /* products error already surfaces the connection problem */ }
     });
   }
 
-  get hasSelection(): boolean {
-    return Object.values(this.quantities).some((q) => (q ?? 0) > 0);
+  private stopLoading(): void {
+    this.loading.set(false);
+    this.slowLoading.set(false);
+    if (this.slowTimer) clearTimeout(this.slowTimer);
+  }
+
+  qtyOf(id: number): number {
+    return this.quantities()[id] ?? 0;
+  }
+
+  setQty(product: Product, value: number): void {
+    const clamped = Math.max(0, Math.min(value, product.stockQuantity));
+    this.quantities.update((q) => ({ ...q, [product.id]: clamped }));
+  }
+
+  increment(product: Product): void {
+    this.setQty(product, this.qtyOf(product.id) + 1);
+  }
+
+  decrement(product: Product): void {
+    this.setQty(product, this.qtyOf(product.id) - 1);
+  }
+
+  stockLevel(product: Product): StockLevel {
+    if (product.stockQuantity <= 0) return 'out';
+    if (product.stockQuantity <= 30) return 'low';
+    return 'ok';
   }
 
   submit(): void {
     this.error.set(null);
     this.success.set(null);
 
+    const q = this.quantities();
     const items = this.products()
-      .filter((p) => (this.quantities[p.id] ?? 0) > 0)
-      .map((p) => ({ productId: p.id, quantity: this.quantities[p.id] as number }));
+      .filter((p) => (q[p.id] ?? 0) > 0)
+      .map((p) => ({ productId: p.id, quantity: q[p.id] }));
 
     if (!this.customerName.trim()) {
       this.error.set('Please enter a customer name.');
@@ -77,9 +128,9 @@ export class AppComponent implements OnInit {
 
     this.orderService.createOrder(dto).subscribe({
       next: (order) => {
-        this.success.set(`Order #${order.id} created - total $${order.total.toFixed(2)}.`);
+        this.success.set(`Order #${order.id} created — total $${order.total.toFixed(2)}.`);
         this.customerName = '';
-        this.quantities = {};
+        this.quantities.set({});
         this.submitting.set(false);
         this.loadAll();
       },

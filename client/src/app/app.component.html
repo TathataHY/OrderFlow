@@ -19,7 +19,13 @@
       </div>
 
       @if (loading()) {
-        <p class="muted">Loading&hellip;</p>
+        <div class="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <span class="muted">Loading products&hellip;</span>
+        </div>
+        @if (slowLoading()) {
+          <p class="hint">⏳ The API runs on a free tier and can take up to ~50s to wake up on the first visit. Hang tight&hellip;</p>
+        }
       } @else if (products().length === 0) {
         <p class="muted">No products yet.</p>
       } @else {
@@ -30,29 +36,49 @@
               <th>SKU</th>
               <th class="num">Price</th>
               <th class="num">Stock</th>
-              <th class="num">Qty</th>
+              <th class="center">Qty</th>
             </tr>
           </thead>
           <tbody>
             @for (p of products(); track p.id) {
               <tr>
-                <td>{{ p.name }}</td>
+                <td class="pname">{{ p.name }}</td>
                 <td class="muted">{{ p.sku }}</td>
                 <td class="num">{{ p.price | currency }}</td>
-                <td class="num">{{ p.stockQuantity }}</td>
                 <td class="num">
-                  <input type="number" min="0" [max]="p.stockQuantity"
-                         [(ngModel)]="quantities[p.id]" class="qty" placeholder="0" />
+                  @if (stockLevel(p) === 'out') {
+                    <span class="badge out">Out of stock</span>
+                  } @else if (stockLevel(p) === 'low') {
+                    <span class="badge low">{{ p.stockQuantity }} left</span>
+                  } @else {
+                    {{ p.stockQuantity }}
+                  }
+                </td>
+                <td class="center">
+                  <div class="stepper">
+                    <button type="button" class="step" (click)="decrement(p)"
+                            [disabled]="qtyOf(p.id) <= 0" aria-label="Decrease quantity">&minus;</button>
+                    <span class="step-val">{{ qtyOf(p.id) }}</span>
+                    <button type="button" class="step" (click)="increment(p)"
+                            [disabled]="qtyOf(p.id) >= p.stockQuantity" aria-label="Increase quantity">+</button>
+                  </div>
                 </td>
               </tr>
             }
           </tbody>
         </table>
 
+        @if (hasSelection()) {
+          <div class="summary">
+            <span class="muted">{{ itemCount() }} item{{ itemCount() === 1 ? '' : 's' }} selected</span>
+            <span class="summary-total">Total: {{ orderTotal() | currency }}</span>
+          </div>
+        }
+
         <div class="order-form">
           <input type="text" [(ngModel)]="customerName" placeholder="Customer name" class="name-input" />
-          <button class="primary" (click)="submit()" [disabled]="submitting() || !hasSelection">
-            {{ submitting() ? 'Creating&hellip;' : 'Create order' }}
+          <button class="primary" (click)="submit()" [disabled]="submitting() || !hasSelection()">
+            {{ submitting() ? 'Creating…' : 'Create order' }}
           </button>
         </div>
       }
@@ -86,6 +112,10 @@
   </div>
 
   <footer class="footer">
-    OrderFlow &middot; demo by <a href="https://github.com/TathataHY/OrderFlow" target="_blank" rel="noopener">TathataHY</a>
+    <a href="https://github.com/TathataHY/OrderFlow" target="_blank" rel="noopener">GitHub</a>
+    <span class="dot">&middot;</span>
+    <a href="https://orderflow-api-nehk.onrender.com/swagger" target="_blank" rel="noopener">API docs</a>
+    <span class="dot">&middot;</span>
+    <span>built by TathataHY</span>
   </footer>
 </div>
