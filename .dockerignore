@@ -1,0 +1,16 @@
+# Git / CI
+.git
+.github
+
+# Front end (not part of the API image)
+client
+
+# .NET build output
+**/bin
+**/obj
+
+# IDE / misc
+**/.vs
+**/.vscode
+**/*.user
+README.md

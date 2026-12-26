@@ -2,8 +2,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
 WORKDIR /src
 
-# Copy solution and project files first (better layer caching on restore)
-COPY OrderFlow.sln ./
+# Copy project files first (better layer caching on restore)
 COPY src/OrderFlow.Domain/OrderFlow.Domain.csproj src/OrderFlow.Domain/
 COPY src/OrderFlow.Application/OrderFlow.Application.csproj src/OrderFlow.Application/
 COPY src/OrderFlow.Infrastructure/OrderFlow.Infrastructure.csproj src/OrderFlow.Infrastructure/
