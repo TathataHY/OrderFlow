@@ -19,9 +19,14 @@ import { ToastService } from '../services/toast.service';
       </div>
 
       <div class="right">
-        <button class="icon-btn" (click)="theme.toggle()" [attr.aria-label]="'Toggle theme'" title="Toggle light/dark">
-          {{ theme.theme() === 'dark' ? '☀️' : '🌙' }}
-        </button>
+        <div class="theme-seg" role="group" aria-label="Theme">
+          <button type="button" [class.on]="theme.mode() === 'system'"
+            (click)="theme.setMode('system')" title="Match system" aria-label="System theme">🖥️</button>
+          <button type="button" [class.on]="theme.mode() === 'light'"
+            (click)="theme.setMode('light')" title="Light" aria-label="Light theme">☀️</button>
+          <button type="button" [class.on]="theme.mode() === 'dark'"
+            (click)="theme.setMode('dark')" title="Dark" aria-label="Dark theme">🌙</button>
+        </div>
         @if (auth.isAuthenticated()) {
           <span class="who">{{ auth.username() }}</span>
           <button class="link" (click)="logout()">Logout</button>
@@ -49,11 +54,20 @@ import { ToastService } from '../services/toast.service';
     .right { display: flex; align-items: center; gap: 10px; }
     .who { font-size: 14px; color: var(--muted); }
     .who::before { content: '● '; color: var(--green); }
-    .icon-btn {
-      background: transparent; border: 1px solid var(--border); border-radius: 8px;
-      padding: 5px 9px; cursor: pointer; font-size: 14px; line-height: 1;
+    .theme-seg {
+      display: inline-flex; gap: 2px; padding: 2px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
     }
-    .icon-btn:hover { border-color: var(--green); }
+    .theme-seg button {
+      background: transparent; border: none; border-radius: 7px;
+      padding: 4px 8px; cursor: pointer; font-size: 13px; line-height: 1;
+      opacity: 0.55; transition: opacity .12s ease, background .12s ease;
+    }
+    .theme-seg button:hover { opacity: 0.9; }
+    .theme-seg button.on {
+      opacity: 1; background: var(--card);
+      box-shadow: 0 1px 2px var(--shadow);
+    }
     .login {
       text-decoration: none; background: var(--green); color: #07140d;
       font-weight: 700; font-size: 14px; padding: 7px 14px; border-radius: 8px;
