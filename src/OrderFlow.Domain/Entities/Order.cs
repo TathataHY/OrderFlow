@@ -1,0 +1,52 @@
+using OrderFlow.Domain.Enums;
+using OrderFlow.Domain.Exceptions;
+
+namespace OrderFlow.Domain.Entities;
+
+/// <summary>
+/// Aggregate root for a customer order. Adding an item decreases the
+/// product stock, so stock rules are enforced in one place.
+/// </summary>
+public class Order
+{
+    private readonly List<OrderItem> _items = new();
+
+    public int Id { get; private set; }
+    public string CustomerName { get; private set; } = string.Empty;
+    public DateTime CreatedAtUtc { get; private set; }
+    public OrderStatus Status { get; private set; }
+
+    public IReadOnlyCollection<OrderItem> Items => _items.AsReadOnly();
+    public decimal Total => _items.Sum(i => i.Subtotal);
+
+    // EF Core
+    private Order() { }
+
+    public Order(string customerName)
+    {
+        if (string.IsNullOrWhiteSpace(customerName))
+            throw new DomainException("Customer name is required.");
+
+        CustomerName = customerName;
+        CreatedAtUtc = DateTime.UtcNow;
+        Status = OrderStatus.Pending;
+    }
+
+    public void AddItem(Product product, int quantity)
+    {
+        if (Status != OrderStatus.Pending)
+            throw new DomainException("Cannot modify a non-pending order.");
+
+        // Enforces the stock invariant; throws if not enough stock.
+        product.DecreaseStock(quantity);
+        _items.Add(new OrderItem(product, quantity));
+    }
+
+    public void Confirm()
+    {
+        if (_items.Count == 0)
+            throw new DomainException("Cannot confirm an order with no items.");
+
+        Status = OrderStatus.Confirmed;
+    }
+}

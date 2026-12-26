@@ -1,0 +1,47 @@
+using Microsoft.EntityFrameworkCore;
+using OrderFlow.Application.Common.Interfaces;
+using OrderFlow.Domain.Entities;
+
+namespace OrderFlow.Infrastructure.Persistence;
+
+public class AppDbContext : DbContext, IAppDbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Order> Orders => Set<Order>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Name).IsRequired().HasMaxLength(120);
+            entity.Property(p => p.Sku).IsRequired().HasMaxLength(40);
+            entity.HasIndex(p => p.Sku).IsUnique();
+            entity.Property(p => p.Price).HasPrecision(18, 2);
+        });
+
+        modelBuilder.Entity<Order>(entity =>
+        {
+            entity.HasKey(o => o.Id);
+            entity.Property(o => o.CustomerName).IsRequired().HasMaxLength(120);
+            entity.Ignore(o => o.Total);
+            entity.HasMany(o => o.Items)
+                  .WithOne()
+                  .HasForeignKey("OrderId")
+                  .OnDelete(DeleteBehavior.Cascade);
+            entity.Navigation(o => o.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+        });
+
+        modelBuilder.Entity<OrderItem>(entity =>
+        {
+            entity.HasKey(i => i.Id);
+            entity.Property(i => i.ProductName).IsRequired().HasMaxLength(120);
+            entity.Property(i => i.UnitPrice).HasPrecision(18, 2);
+            entity.Ignore(i => i.Subtotal);
+        });
+
+        base.OnModelCreating(modelBuilder);
+    }
+}

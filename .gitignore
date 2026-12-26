@@ -1,0 +1,32 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+artifacts/
+[Dd]ebug/
+[Rr]elease/
+TestResults/
+*.trx
+coverage/
+*.coverage
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Node / Angular (frontend added later)
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# Environment / secrets
+.env
+*.local
+appsettings.*.Local.json
+
+# OS
+.DS_Store
+Thumbs.db
