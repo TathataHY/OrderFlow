@@ -1,0 +1,12 @@
+# Netlify build config for the Angular front end.
+# In Netlify: Add new site -> import this repo. Set the base directory to "client".
+[build]
+  base = "client"
+  command = "npm ci && npm run build"
+  publish = "dist/client/browser"
+
+# SPA fallback so deep links resolve to index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

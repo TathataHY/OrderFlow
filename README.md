@@ -2,7 +2,7 @@
 
 A small **orders & inventory** API that shows how I structure a production-style
 .NET backend: **ASP.NET Core 9**, **Clean Architecture**, **CQRS with MediatR**,
-**Entity Framework Core + SQL Server**, **FluentValidation**, and **unit tests
+**Entity Framework Core + PostgreSQL**, **FluentValidation**, and **unit tests
 with xUnit** — all containerized with **Docker** and built on **GitHub Actions**.
 
 > Demo / portfolio project by [Andre Huaman](https://tathatahy.github.io/).
@@ -10,7 +10,7 @@ with xUnit** — all containerized with **Docker** and built on **GitHub Actions
 
 ![OrderFlow – Angular front end consuming the .NET API](docs/screenshot.jpg)
 
-*Angular 19 SPA talking to the ASP.NET Core API and SQL Server: creating an
+*Angular 19 SPA talking to the ASP.NET Core API and PostgreSQL: creating an
 order validates and decreases stock through the domain rules.*
 
 ## Tech stack
@@ -20,7 +20,7 @@ order validates and decreases stock through the domain rules.*
 | Language / runtime | C# · .NET 9 |
 | API | ASP.NET Core Web API (controllers) |
 | Patterns | Clean Architecture · CQRS · MediatR · Dependency Injection |
-| Persistence | Entity Framework Core 9 · SQL Server |
+| Persistence | Entity Framework Core 9 · PostgreSQL (Npgsql) |
 | Validation | FluentValidation (MediatR pipeline behavior) |
 | Testing | xUnit |
 | Front end | Angular 19 · TypeScript · standalone components · signals |
@@ -72,17 +72,17 @@ Content-Type: application/json
 
 ## Run it
 
-### With Docker (API + SQL Server)
+### With Docker (API + PostgreSQL)
 
 ```bash
 docker compose up --build
 ```
 
-- API: http://localhost:8080/swagger
+- API + Swagger UI: http://localhost:8080/swagger
 - The database schema is created via EF Core migrations and seeded with sample
   products on startup.
 
-### Locally (needs a SQL Server instance)
+### Locally (needs a PostgreSQL instance)
 
 ```bash
 # start just the database
@@ -92,7 +92,8 @@ dotnet run --project src/OrderFlow.Api
 ```
 
 The connection string lives in `src/OrderFlow.Api/appsettings.json`
-(override it with the `ConnectionStrings__DefaultConnection` environment variable).
+(override it with the `ConnectionStrings__DefaultConnection` environment
+variable; a `postgres://…` URL from a managed host is accepted too).
 
 ### Front end (Angular)
 
@@ -104,8 +105,9 @@ npm install
 npm start          # ng serve on http://localhost:4200
 ```
 
-The API base URL is set in `client/src/app/core/api.ts`. CORS for
-`http://localhost:4200` is already enabled on the API.
+The API base URL comes from `client/src/environments` (dev points to
+`localhost:8080`, production to the deployed API). CORS allowed origins come
+from `Cors:AllowedOrigins` in configuration.
 
 ## Tests
 
@@ -116,10 +118,30 @@ dotnet test
 Covers domain invariants (stock rules, order confirmation) and the
 `CreateOrder` use case against an in-memory database.
 
+## Deploy (free tier)
+
+The repo ships ready to deploy to free hosts, no credit card required:
+
+- **Backend + database → [Render](https://render.com)**: the `render.yaml`
+  blueprint provisions the API (from the Dockerfile) and a free PostgreSQL
+  database, and wires the connection string automatically.
+- **Front end → [Netlify](https://www.netlify.com)**: `client/netlify.toml`
+  sets the base directory, build command and publish folder.
+
+Steps:
+
+1. Push this repo to GitHub (done).
+2. Render → **New + → Blueprint** → pick the repo. It reads `render.yaml`.
+3. Copy the API URL Render gives you into
+   `client/src/environments/environment.prod.ts` (`apiBaseUrl`).
+4. Netlify → **Add new site → Import** the repo, base directory `client`.
+5. Back in Render, set the `Cors__AllowedOrigins__0` env var to your Netlify URL.
+
 ## Roadmap
 
 - [x] Backend: Clean Architecture + CQRS + EF Core + tests
 - [x] Docker + docker-compose
 - [x] CI (build + test) on GitHub Actions
 - [x] Angular front end (products + order creation)
-- [ ] Optional live demo on a free tier (e.g. Render + Netlify), CD via GitHub Actions
+- [x] Deploy config for a free tier (Render + Netlify, PostgreSQL)
+- [ ] Live demo online (deploy the blueprint)

@@ -12,8 +12,8 @@ public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
     public AppDbContext CreateDbContext(string[] args)
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
-            .UseSqlServer(
-                "Server=localhost,1433;Database=OrderFlow;User Id=sa;Password=Your_strong_Pass123;TrustServerCertificate=True;Encrypt=False")
+            .UseNpgsql(
+                "Host=localhost;Port=5432;Database=orderflow;Username=postgres;Password=postgres")
             .Options;
 
         return new AppDbContext(options);

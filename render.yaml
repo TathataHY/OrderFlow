@@ -1,0 +1,28 @@
+# Render Blueprint — deploys the API (Docker) + a free PostgreSQL database.
+# In Render: New + -> Blueprint -> connect this repo. Everything below is free tier.
+databases:
+  - name: orderflow-db
+    databaseName: orderflow
+    user: orderflow
+    plan: free
+
+services:
+  - type: web
+    name: orderflow-api
+    runtime: docker
+    dockerfilePath: ./src/OrderFlow.Api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /swagger/index.html
+    envVars:
+      # Connection string is injected from the managed database above.
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: orderflow-db
+          property: connectionString
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # After deploying the front end on Netlify, set this to its URL
+      # (e.g. https://your-site.netlify.app) so CORS allows it.
+      - key: Cors__AllowedOrigins__0
+        sync: false

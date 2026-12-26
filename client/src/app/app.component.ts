@@ -40,7 +40,7 @@ export class AppComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.error.set('Could not reach the API. Make sure the backend is running on localhost:8080.');
+        this.error.set('Could not reach the API. Make sure the backend is running and reachable.');
         this.loading.set(false);
       }
     });
