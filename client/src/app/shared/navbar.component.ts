@@ -24,7 +24,14 @@ import { RealtimeService } from '../services/realtime.service';
 
         <!-- Logistics partner module: a separate rubro plugged into the core (blue accent) -->
         <div class="group logistics" title="Logistics partner module — integrated with the sales system">
-          <span class="group-tag">🚚 Logistics</span>
+          <span class="group-tag">
+            <svg class="tag-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 17h4V5H2v12h3" /><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" />
+              <circle cx="7.5" cy="17.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" />
+            </svg>
+            Logistics
+          </span>
           <a routerLink="/shipments" routerLinkActive="active">Shipments</a>
           <a routerLink="/carriers" routerLinkActive="active">Carriers</a>
         </div>
@@ -74,14 +81,12 @@ import { RealtimeService } from '../services/realtime.service';
       background: color-mix(in srgb, var(--chart-blue) 9%, transparent);
       border: 1px dashed color-mix(in srgb, var(--chart-blue) 38%, transparent);
     }
-    .group.logistics::before {
-      content: '⊶'; margin-right: 2px; font-size: 14px; line-height: 1;
-      color: color-mix(in srgb, var(--chart-blue) 70%, transparent);
-    }
     .group-tag {
+      display: inline-flex; align-items: center; gap: 4px;
       font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px;
-      color: var(--chart-blue); padding: 0 6px 0 2px; white-space: nowrap; user-select: none;
+      color: var(--chart-blue); padding: 0 6px 0 4px; white-space: nowrap; user-select: none;
     }
+    .tag-ico { width: 14px; height: 14px; flex: none; }
     .group.logistics a:hover { color: var(--chart-blue); background: color-mix(in srgb, var(--chart-blue) 10%, transparent); }
     .group.logistics a.active { color: var(--chart-blue); background: color-mix(in srgb, var(--chart-blue) 18%, transparent); }
     @media (max-width: 760px) { .group-tag { display: none; } }
