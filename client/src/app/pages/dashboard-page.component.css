@@ -73,10 +73,11 @@ a.stat:hover { border-color: var(--green); transform: translateY(-1px); }
   transition: border-color 0.12s, transform 0.12s;
 }
 a.ship-tile:hover { border-color: var(--green); transform: translateY(-1px); }
-.ship-tile .ic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; font-size: 18px; }
-.ship-tile .ic.c-blue { background: color-mix(in srgb, var(--chart-blue) 16%, transparent); }
-.ship-tile .ic.c-teal { background: color-mix(in srgb, #14b8a6 18%, transparent); }
-.ship-tile .ic.c-red { background: color-mix(in srgb, var(--chart-red) 16%, transparent); }
+.ship-tile .ic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; }
+.ship-tile .ic svg { width: 18px; height: 18px; }
+.ship-tile .ic.c-blue { background: color-mix(in srgb, var(--chart-blue) 16%, transparent); color: var(--chart-blue); }
+.ship-tile .ic.c-teal { background: color-mix(in srgb, #14b8a6 18%, transparent); color: #14b8a6; }
+.ship-tile .ic.c-red { background: color-mix(in srgb, var(--chart-red) 16%, transparent); color: var(--chart-red); }
 .ship-tile .tv { font-size: 22px; font-weight: 800; letter-spacing: -0.5px; }
 .ship-tile .tl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--muted); }
 

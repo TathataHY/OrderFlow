@@ -47,8 +47,23 @@
   <div class="ship-strip">
     @for (t of shipmentStats(); track t.label) {
       <a class="ship-tile" routerLink="/shipments">
-        <span class="ic" [class]="'ic ' + t.cls">
-          @if (t.label === 'In transit') { 🚚 } @else if (t.label === 'Delivered') { ✅ } @else { ⚠️ }
+        <span [class]="'ic ' + t.cls" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            @switch (t.label) {
+              @case ('In transit') {
+                <path d="M10 17h4V5H2v12h3" /><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" />
+                <circle cx="7.5" cy="17.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" />
+              }
+              @case ('Delivered') {
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" />
+              }
+              @default {
+                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                <line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" />
+              }
+            }
+          </svg>
         </span>
         <span>
           <span class="tv">{{ t.value }}</span><br />
