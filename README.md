@@ -4,7 +4,7 @@
 ![.NET 9](https://img.shields.io/badge/.NET-9-512BD4?logo=dotnet&logoColor=white)
 ![Angular 19](https://img.shields.io/badge/Angular-19-DD0031?logo=angular&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?logo=postgresql&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-59%20passing-0aac23)
+![Tests](https://img.shields.io/badge/tests-65%20passing-0aac23)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 A production-style **orders & inventory** system that shows how I design and ship a
@@ -14,6 +14,11 @@ real-time, **Serilog**, health checks), an **Angular 19** SPA (standalone compon
 signals, routing, light/dark theme), and the full delivery pipeline — **Docker**,
 **GitHub Actions CI**, and a **live deployment** on free tiers.
 
+It also models a **second business domain plugged into the core**: a **logistics /
+shipping module** (carrier partners + shipment tracking) integrated into the sales
+system — shown both in the domain model and visually in the UI. See
+[Multi-module integration](#multi-module-integration-logistics-partner).
+
 > Portfolio project by **[Andre Huaman](https://tathatahy.github.io/)**.
 >
 > 🔴 **Live demo:** **[orderflow-tathatahy.netlify.app](https://orderflow-tathatahy.netlify.app)**
@@ -22,10 +27,14 @@ signals, routing, light/dark theme), and the full delivery pipeline — **Docker
 > _Hosted on free tiers — the API may take ~50s to wake up on the first request._
 > Demo logins: **`demo` / `demo12345`** (Admin) · **`viewer` / `viewer12345`** (read-only).
 
+![OrderFlow demo](docs/demo.gif)
+
+*A quick tour: the sales core and the plugged-in logistics module, with light/dark theming.*
+
 ![OrderFlow dashboard](docs/dashboard.jpg)
 
-*Dashboard: live revenue chart with date-range filter, orders-by-status, low-stock,
-and real-time updates over SignalR.*
+*Dashboard: live revenue chart with date-range filter, orders-by-status, shipment
+pipeline, low-stock, and real-time updates over SignalR.*
 
 ![OrderFlow customers](docs/customers.jpg)
 
@@ -39,13 +48,37 @@ and real-time updates over SignalR.*
 - **Real-time updates** with **SignalR** — create/ship/cancel an order in one tab and
   every other client refreshes instantly.
 - **Customers module** with order history and lifetime spend.
+- **Logistics / shipping module** — a second business domain (carrier partners +
+  shipment tracking with tracking numbers and delivery state) **integrated into the
+  sales core**, with its own visual identity in the UI. See
+  [Multi-module integration](#multi-module-integration-logistics-partner).
 - **Dashboard** with hand-built SVG charts, a date-range filter, and **CSV export**.
 - **Observability**: Serilog structured + request logging, a `/health` readiness
   endpoint with a real DB check, and RFC-7807 `problem+json` errors.
 - **Domain rules enforced in one place** (stock can't go negative; a shipped order
   can't be cancelled; etc.).
-- **59 tests**: unit (domain + handlers), **integration** (`WebApplicationFactory`
+- **65 tests**: unit (domain + handlers), **integration** (`WebApplicationFactory`
   over SQLite), and **architecture** (NetArchTest) tests.
+
+## Multi-module integration (logistics partner)
+
+Most CRUD demos are one flat set of tables. OrderFlow instead models **two business
+domains in one system**: the **sales & inventory core** (products, orders, customers,
+dashboard) and a **logistics partner** (carriers + shipments) that *plugs into* it.
+
+- **Domain:** shipping an order creates a `Shipment` (with a generated tracking number)
+  tied to a `Carrier`; delivery state flows back and advances the order
+  (`Shipped → Delivered`). The rules live in the domain entities, not the controllers.
+- **Integration points:** the order lifecycle drives the shipment lifecycle; the
+  dashboard aggregates across both (orders *and* shipment pipeline); carriers are a
+  managed catalog (CRUD, Admin-only).
+- **Visual language:** the two domains are **told apart at a glance** — the sales core
+  carries a green "Core" identity, the logistics module a blue "Partner module"
+  identity (navbar grouping, per-page accent, badges), so the integration *reads* as an
+  integration instead of one uniform app.
+
+This is the kind of boundary real systems have (a company adds a shipping provider, a
+marketplace adds payments), so it shows modeling across a seam — not just more tables.
 
 ## Tech stack
 
@@ -114,8 +147,13 @@ client/                     Angular 19 SPA (multi-page, routed)
 | GET | `/api/orders` | — | List orders (paged, `?status=`) |
 | GET | `/api/orders/{id}` | — | Order detail |
 | POST | `/api/orders` | Admin | Create an order (validates & decreases stock) |
-| POST | `/api/orders/{id}/ship` · `/cancel` | Admin | Ship / cancel (cancel restores stock) |
+| POST | `/api/orders/{id}/ship` · `/cancel` | Admin | Ship (with a carrier) / cancel (cancel restores stock) |
 | GET | `/api/orders/export.csv` | — | Export orders as CSV (`?status=&from=&to=`) |
+| GET | `/api/carriers` | — | List carrier partners (with active-shipment counts) |
+| POST · PUT | `/api/carriers` | Admin | Create / update a carrier |
+| GET | `/api/shipments` | — | List shipments (paged, `?status=&carrierId=`) |
+| GET | `/api/shipments/by-order/{id}` | — | Shipment for an order |
+| POST | `/api/shipments/{id}/deliver` · `/fail` | Admin | Mark a shipment delivered / failed |
 | GET | `/api/customers` · `/api/customers/{id}` | — | List / customer detail with order history |
 | POST · PUT | `/api/customers` | Admin | Create / update a customer |
 | GET | `/api/dashboard` | — | KPIs, revenue series, low stock (`?from=&to=`) |
@@ -185,6 +223,8 @@ env var on Render.
 - [x] Observability (Serilog, `/health`, ProblemDetails)
 - [x] Unit + integration + architecture tests
 - [x] Live demo online (Render API + Netlify front end)
+- [x] Logistics / shipping module (carriers + shipments) as a partner integration
+- [ ] Spanish / English UI (i18n)
 
 ## License
 
