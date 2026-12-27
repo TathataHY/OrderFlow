@@ -139,7 +139,13 @@ using (var scope = app.Services.CreateScope())
     if (db.Database.IsNpgsql())
         await db.Database.MigrateAsync();
     else
+    {
+        // The E2E suite runs against SQLite; start every run from a clean, freshly
+        // seeded schema so tests are deterministic and independent of prior runs.
+        if (app.Environment.IsEnvironment("E2E"))
+            await db.Database.EnsureDeletedAsync();
         await db.Database.EnsureCreatedAsync();
+    }
 
     await DbSeeder.SeedAsync(db, passwordHasher);
 }

@@ -1,6 +1,11 @@
 # .NET
 bin/
 obj/
+
+# Local SQLite databases (E2E / local runs)
+*.db
+*.db-shm
+*.db-wal
 *.user
 *.suo
 .vs/

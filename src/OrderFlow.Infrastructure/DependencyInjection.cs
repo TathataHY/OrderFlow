@@ -13,11 +13,19 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        var connectionString = NormalizeConnectionString(
-            configuration.GetConnectionString("DefaultConnection"));
+        // Provider is Postgres by default (production/Render). An opt-in "Sqlite"
+        // provider lets the app run self-contained with no database server — used by
+        // the local run and the Playwright E2E suite. Production is unaffected.
+        var provider = configuration["Database:Provider"] ?? "Postgres";
+        var rawConnectionString = configuration.GetConnectionString("DefaultConnection");
 
         services.AddDbContext<AppDbContext>(options =>
-            options.UseNpgsql(connectionString));
+        {
+            if (provider.Equals("Sqlite", StringComparison.OrdinalIgnoreCase))
+                options.UseSqlite(rawConnectionString ?? "Data Source=orderflow.db");
+            else
+                options.UseNpgsql(NormalizeConnectionString(rawConnectionString));
+        });
 
         services.AddScoped<IAppDbContext>(provider =>
             provider.GetRequiredService<AppDbContext>());

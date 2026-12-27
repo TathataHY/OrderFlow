@@ -58,7 +58,8 @@ pipeline, low-stock, and real-time updates over SignalR.*
 - **Domain rules enforced in one place** (stock can't go negative; a shipped order
   can't be cancelled; etc.).
 - **65 tests**: unit (domain + handlers), **integration** (`WebApplicationFactory`
-  over SQLite), and **architecture** (NetArchTest) tests.
+  over SQLite), and **architecture** (NetArchTest) tests — plus **end-to-end**
+  browser tests with **Playwright** (self-contained, no Docker needed).
 
 ## Multi-module integration (logistics partner)
 
@@ -203,6 +204,24 @@ dotnet test
   in-memory database: auth/RBAC, products, the order lifecycle, customers, dashboard
   and health.
 
+### End-to-end (Playwright)
+
+Browser E2E tests drive the real app in Chromium: dashboard + navigation, login and
+role-based UI (admin vs. read-only viewer), creating an order, and the language/theme
+toggles.
+
+```bash
+cd client
+npm ci
+npx playwright install chromium   # first time only
+npm run e2e                        # or: npm run e2e:ui
+```
+
+The suite is **self-contained** — Playwright boots both the Angular app and the API for
+you. The API runs on **SQLite** (`Database__Provider=Sqlite`, `ASPNETCORE_ENVIRONMENT=E2E`),
+so **no PostgreSQL or Docker is needed**; every run starts from a fresh, seeded database.
+Production (Render/PostgreSQL) is unaffected. The same suite runs in CI on every push.
+
 ## Deploy (free tier, no credit card)
 
 - **Backend + database → [Render](https://render.com)** via the `render.yaml` blueprint
@@ -222,6 +241,7 @@ env var on Render.
 - [x] Real-time updates (SignalR)
 - [x] Observability (Serilog, `/health`, ProblemDetails)
 - [x] Unit + integration + architecture tests
+- [x] End-to-end tests (Playwright, self-contained on SQLite)
 - [x] Live demo online (Render API + Netlify front end)
 - [x] Logistics / shipping module (carriers + shipments) as a partner integration
 - [x] Spanish / English UI (runtime i18n with a language toggle)
