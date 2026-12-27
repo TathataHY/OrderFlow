@@ -2,12 +2,13 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CustomerService } from '../services/customer.service';
+import { TranslatePipe } from '../shared/translate.pipe';
 import { CustomerDetail } from '../models';
 
 @Component({
   selector: 'app-customer-detail-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './customer-detail-page.component.html',
   styles: [`
     .back { display: inline-block; margin-bottom: 14px; }

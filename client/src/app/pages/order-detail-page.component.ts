@@ -7,12 +7,14 @@ import { ShipmentService } from '../services/shipment.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { RealtimeService } from '../services/realtime.service';
+import { I18nService } from '../services/i18n.service';
+import { TranslatePipe } from '../shared/translate.pipe';
 import { Carrier, Order, Shipment } from '../models';
 
 @Component({
   selector: 'app-order-detail-page',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, TranslatePipe],
   templateUrl: './order-detail-page.component.html',
   styles: [`
     .back { display: inline-block; margin-bottom: 14px; }
@@ -53,6 +55,7 @@ export class OrderDetailPageComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly realtime = inject(RealtimeService);
+  private readonly i18n = inject(I18nService);
 
   readonly order = signal<Order | null>(null);
   readonly shipment = signal<Shipment | null>(null);
@@ -112,11 +115,11 @@ export class OrderDetailPageComponent implements OnInit {
 
   ship(): void {
     const o = this.order(); const carrierId = this.selectedCarrierId();
-    if (!o || !carrierId) { this.toast.show('Pick a carrier first.', 'error'); return; }
+    if (!o || !carrierId) { this.toast.show(this.i18n.t('toast.pick_carrier'), 'error'); return; }
     this.busy.set(true);
     this.orderService.shipOrder(o.id, carrierId).subscribe({
-      next: (res) => { this.order.set(res); this.busy.set(false); this.loadShipment(res.id); this.toast.show(`Order #${res.id} shipped.`, 'success'); },
-      error: (e) => this.err(e, 'Could not ship the order.')
+      next: (res) => { this.order.set(res); this.busy.set(false); this.loadShipment(res.id); this.toast.show(this.i18n.t('toast.order_shipped', { n: res.id }), 'success'); },
+      error: (e) => this.err(e, 'toast.could_not_ship')
     });
   }
 
@@ -124,8 +127,8 @@ export class OrderDetailPageComponent implements OnInit {
     const o = this.order(); if (!o) return;
     this.busy.set(true);
     this.orderService.cancelOrder(o.id).subscribe({
-      next: (res) => { this.order.set(res); this.busy.set(false); this.toast.show(`Order #${res.id} cancelled — stock restored.`, 'success'); },
-      error: (e) => this.err(e, 'Could not cancel the order.')
+      next: (res) => { this.order.set(res); this.busy.set(false); this.toast.show(this.i18n.t('toast.order_cancelled', { n: res.id }), 'success'); },
+      error: (e) => this.err(e, 'toast.could_not_cancel')
     });
   }
 
@@ -133,8 +136,8 @@ export class OrderDetailPageComponent implements OnInit {
     const s = this.shipment(); if (!s) return;
     this.busy.set(true);
     this.shipmentService.deliver(s.id).subscribe({
-      next: (res) => { this.shipment.set(res); this.busy.set(false); this.load(this.orderId); this.toast.show(`Shipment ${res.trackingNumber} delivered.`, 'success'); },
-      error: (e) => this.err(e, 'Could not mark the shipment delivered.')
+      next: (res) => { this.shipment.set(res); this.busy.set(false); this.load(this.orderId); this.toast.show(this.i18n.t('toast.shipment_delivered', { n: res.trackingNumber }), 'success'); },
+      error: (e) => this.err(e, 'toast.could_not_deliver_shipment')
     });
   }
 
@@ -142,14 +145,14 @@ export class OrderDetailPageComponent implements OnInit {
     const s = this.shipment(); if (!s) return;
     this.busy.set(true);
     this.shipmentService.fail(s.id).subscribe({
-      next: (res) => { this.shipment.set(res); this.busy.set(false); this.toast.show(`Shipment ${res.trackingNumber} marked as failed.`, 'error'); },
-      error: (e) => this.err(e, 'Could not update the shipment.')
+      next: (res) => { this.shipment.set(res); this.busy.set(false); this.toast.show(this.i18n.t('toast.shipment_failed', { n: res.trackingNumber }), 'error'); },
+      error: (e) => this.err(e, 'toast.could_not_update_shipment')
     });
   }
 
-  private err(e: any, fallback: string): void {
+  private err(e: any, fallbackKey: string): void {
     this.busy.set(false);
-    if (e?.status === 401) { this.auth.logout(); this.toast.show('Your session expired. Please log in again.', 'error'); return; }
-    this.toast.show(e?.error?.errors?.[0] ?? e?.error?.detail ?? fallback, 'error');
+    if (e?.status === 401) { this.auth.logout(); this.toast.show(this.i18n.t('toast.session_expired'), 'error'); return; }
+    this.toast.show(e?.error?.errors?.[0] ?? e?.error?.detail ?? this.i18n.t(fallbackKey), 'error');
   }
 }

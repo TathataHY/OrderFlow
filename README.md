@@ -11,7 +11,7 @@ A production-style **orders & inventory** system that shows how I design and shi
 full-stack app end to end: an **ASP.NET Core 9** backend in **Clean Architecture**
 (**CQRS + MediatR**, **EF Core + PostgreSQL**, **JWT auth with roles**, **SignalR**
 real-time, **Serilog**, health checks), an **Angular 19** SPA (standalone components,
-signals, routing, light/dark theme), and the full delivery pipeline — **Docker**,
+signals, routing, light/dark theme, runtime **ES/EN i18n**), and the full delivery pipeline — **Docker**,
 **GitHub Actions CI**, and a **live deployment** on free tiers.
 
 It also models a **second business domain plugged into the core**: a **logistics /
@@ -224,7 +224,7 @@ env var on Render.
 - [x] Unit + integration + architecture tests
 - [x] Live demo online (Render API + Netlify front end)
 - [x] Logistics / shipping module (carriers + shipments) as a partner integration
-- [ ] Spanish / English UI (i18n)
+- [x] Spanish / English UI (runtime i18n with a language toggle)
 
 ## License
 

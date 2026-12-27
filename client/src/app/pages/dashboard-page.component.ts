@@ -6,6 +6,8 @@ import { DashboardService } from '../services/dashboard.service';
 import { OrderService } from '../services/order.service';
 import { RealtimeService } from '../services/realtime.service';
 import { PageHeaderComponent } from '../shared/page-header.component';
+import { TranslatePipe } from '../shared/translate.pipe';
+import { I18nService } from '../services/i18n.service';
 import { Dashboard } from '../models';
 
 interface RevPoint { x: number; y: number; date: string; total: number; }
@@ -13,7 +15,7 @@ interface RevPoint { x: number; y: number; date: string; total: number; }
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, TranslatePipe],
   templateUrl: './dashboard-page.component.html',
   styleUrl: './dashboard-page.component.css'
 })
@@ -21,6 +23,7 @@ export class DashboardPageComponent implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly orderService = inject(OrderService);
   private readonly realtime = inject(RealtimeService);
+  private readonly i18n = inject(I18nService);
 
   constructor() {
     // Live refresh: reload whenever an order changes anywhere.
@@ -67,11 +70,11 @@ export class DashboardPageComponent implements OnInit {
     const s = this.data()?.ordersByStatus;
     if (!s) return [];
     const rows = [
-      { label: 'Pending', value: s.pending, cls: 'c-amber' },
-      { label: 'Confirmed', value: s.confirmed, cls: 'c-green' },
-      { label: 'Shipped', value: s.shipped, cls: 'c-blue' },
-      { label: 'Delivered', value: s.delivered, cls: 'c-teal' },
-      { label: 'Cancelled', value: s.cancelled, cls: 'c-red' }
+      { label: 'Pending', key: 'status.Pending', value: s.pending, cls: 'c-amber' },
+      { label: 'Confirmed', key: 'status.Confirmed', value: s.confirmed, cls: 'c-green' },
+      { label: 'Shipped', key: 'status.Shipped', value: s.shipped, cls: 'c-blue' },
+      { label: 'Delivered', key: 'status.Delivered', value: s.delivered, cls: 'c-teal' },
+      { label: 'Cancelled', key: 'status.Cancelled', value: s.cancelled, cls: 'c-red' }
     ];
     const max = Math.max(1, ...rows.map((r) => r.value));
     return rows.map((r) => ({ ...r, pct: (r.value / max) * 100 }));
@@ -82,9 +85,9 @@ export class DashboardPageComponent implements OnInit {
     const s = this.data()?.shipments;
     if (!s) return [];
     return [
-      { label: 'In transit', value: s.inTransit, cls: 'c-blue' },
-      { label: 'Delivered', value: s.delivered, cls: 'c-teal' },
-      { label: 'Failed', value: s.failed, cls: 'c-red' }
+      { label: 'In transit', key: 'dash.in_transit', value: s.inTransit, cls: 'c-blue' },
+      { label: 'Delivered', key: 'dash.delivered', value: s.delivered, cls: 'c-teal' },
+      { label: 'Failed', key: 'dash.failed', value: s.failed, cls: 'c-red' }
     ];
   });
 
@@ -98,7 +101,7 @@ export class DashboardPageComponent implements OnInit {
     this.activeRange.set(from && to ? { from, to } : null);
     this.dashboardService.getDashboard(from, to).subscribe({
       next: (d) => { this.data.set(d); this.loading.set(false); },
-      error: () => { this.loadError.set('Could not reach the API. It runs on a free tier and may take ~50s to wake up — reload in a moment.'); this.loading.set(false); }
+      error: () => { this.loadError.set(this.i18n.t('dash.api_error')); this.loading.set(false); }
     });
   }
 

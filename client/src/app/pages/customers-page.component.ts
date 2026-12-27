@@ -6,6 +6,8 @@ import { CustomerService } from '../services/customer.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { PageHeaderComponent } from '../shared/page-header.component';
+import { TranslatePipe } from '../shared/translate.pipe';
+import { I18nService } from '../services/i18n.service';
 import { CreateCustomer, Customer, UpdateCustomer } from '../models';
 
 interface PageMeta { page: number; totalPages: number; totalCount: number; hasPrevious: boolean; hasNext: boolean; }
@@ -15,7 +17,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-customers-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, TranslatePipe],
   templateUrl: './customers-page.component.html',
   styles: [`
     .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }
@@ -33,6 +35,7 @@ export class CustomersPageComponent implements OnInit {
   private readonly customerService = inject(CustomerService);
   readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
 
   readonly customers = signal<Customer[]>([]);
   readonly meta = signal<PageMeta>(EMPTY_META);
@@ -58,7 +61,7 @@ export class CustomersPageComponent implements OnInit {
         this.meta.set({ page: res.page, totalPages: res.totalPages, totalCount: res.totalCount, hasPrevious: res.hasPrevious, hasNext: res.hasNext });
         this.loading.set(false);
       },
-      error: () => { this.loadError.set('Could not reach the API (free tier may be waking up). Try Refresh.'); this.loading.set(false); }
+      error: () => { this.loadError.set(this.i18n.t('api.unreachable')); this.loading.set(false); }
     });
   }
 
@@ -78,25 +81,25 @@ export class CustomersPageComponent implements OnInit {
   cancelForm(): void { this.showForm.set(false); }
 
   save(): void {
-    if (!this.cName.trim()) { this.toast.show('Name is required.', 'error'); return; }
+    if (!this.cName.trim()) { this.toast.show(this.i18n.t('toast.customer_name_required'), 'error'); return; }
     this.saving.set(true);
     const id = this.editingId();
     const email = this.cEmail.trim() || null;
     const phone = this.cPhone.trim() || null;
-    const done = (verb: string) => { this.toast.show(`Customer ${verb}.`, 'success'); this.saving.set(false); this.showForm.set(false); this.load(this.meta().page); };
+    const done = (key: string) => { this.toast.show(this.i18n.t(key), 'success'); this.saving.set(false); this.showForm.set(false); this.load(this.meta().page); };
 
     if (id === null) {
       const dto: CreateCustomer = { name: this.cName.trim(), email, phone };
-      this.customerService.createCustomer(dto).subscribe({ next: () => done('created'), error: (e) => this.err(e, 'Could not create the customer.') });
+      this.customerService.createCustomer(dto).subscribe({ next: () => done('toast.customer_created'), error: (e) => this.err(e, 'toast.could_not_create_customer') });
     } else {
       const dto: UpdateCustomer = { id, name: this.cName.trim(), email, phone };
-      this.customerService.updateCustomer(dto).subscribe({ next: () => done('updated'), error: (e) => this.err(e, 'Could not update the customer.') });
+      this.customerService.updateCustomer(dto).subscribe({ next: () => done('toast.customer_updated'), error: (e) => this.err(e, 'toast.could_not_update_customer') });
     }
   }
 
-  private err(e: any, fallback: string): void {
+  private err(e: any, fallbackKey: string): void {
     this.saving.set(false);
-    if (e?.status === 401) { this.auth.logout(); this.toast.show('Your session expired. Please log in again.', 'error'); return; }
-    this.toast.show(e?.error?.errors?.[0] ?? fallback, 'error');
+    if (e?.status === 401) { this.auth.logout(); this.toast.show(this.i18n.t('toast.session_expired'), 'error'); return; }
+    this.toast.show(e?.error?.errors?.[0] ?? this.i18n.t(fallbackKey), 'error');
   }
 }

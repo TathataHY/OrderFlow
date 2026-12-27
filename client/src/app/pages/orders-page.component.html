@@ -1,22 +1,22 @@
-<app-page-header icon="orders" title="Orders">Create orders and track their status &middot; {{ meta().totalCount }} orders</app-page-header>
+<app-page-header icon="orders" [title]="'nav.orders' | t">{{ 'page.orders.sub' | t:{ count: meta().totalCount } }}</app-page-header>
 
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 
 @if (!auth.isAuthenticated()) {
-  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in as <code>demo</code> (Admin) to create orders.</div>
+  <div class="demo-note" style="margin-bottom:16px;" [innerHTML]="'demo.orders_anon' | t"></div>
 } @else if (!auth.isAdmin()) {
-  <div class="demo-note" style="margin-bottom:16px;">👁️ You are signed in as <strong>viewer</strong> (read-only).</div>
+  <div class="demo-note" style="margin-bottom:16px;" [innerHTML]="'demo.viewer_short' | t"></div>
 }
 
 <div class="grid">
   <!-- New order -->
   <section class="card">
-    <h2>New order</h2>
+    <h2>{{ 'orders.new' | t }}</h2>
     @if (products().length === 0) {
-      <div class="loading"><span class="spinner"></span><span class="muted">Loading products…</span></div>
+      <div class="loading"><span class="spinner"></span><span class="muted">{{ 'orders.loading_products' | t }}</span></div>
     } @else {
       <table>
-        <thead><tr><th>Product</th><th class="num">Price</th><th class="num">Stock</th><th class="center">Qty</th></tr></thead>
+        <thead><tr><th>{{ 'col.product' | t }}</th><th class="num">{{ 'col.price' | t }}</th><th class="num">{{ 'col.stock' | t }}</th><th class="center">{{ 'col.qty' | t }}</th></tr></thead>
         <tbody>
           @for (p of products(); track p.id) {
             <tr>
@@ -37,17 +37,17 @@
 
       @if (hasSelection()) {
         <div class="summary">
-          <span class="muted">{{ itemCount() }} item{{ itemCount() === 1 ? '' : 's' }} selected</span>
+          <span class="muted">{{ (itemCount() === 1 ? 'orders.item_selected' : 'orders.items_selected') | t:{ n: itemCount() } }}</span>
           <span class="summary-right">
-            <span class="summary-total">Total: {{ orderTotal() | currency }}</span>
-            <button class="link" (click)="clearSelection()">Clear</button>
+            <span class="summary-total">{{ 'common.total' | t }}: {{ orderTotal() | currency }}</span>
+            <button class="link" (click)="clearSelection()">{{ 'common.clear' | t }}</button>
           </span>
         </div>
       }
 
       <div class="customer-pick">
-        <select [(ngModel)]="selectedCustomerId" aria-label="Customer">
-          <option value="">— Walk-in (type a name) —</option>
+        <select [(ngModel)]="selectedCustomerId" [attr.aria-label]="'col.customer' | t">
+          <option value="">{{ 'orders.walkin' | t }}</option>
           @for (c of customers(); track c.id) {
             <option [value]="c.id">{{ c.name }}</option>
           }
@@ -56,8 +56,8 @@
       <div class="order-form">
         <input type="text" class="name-input" [(ngModel)]="customerName"
                [disabled]="!!selectedCustomerId"
-               [placeholder]="selectedCustomerId ? 'Using selected customer' : 'Customer name'" />
-        <button class="primary" (click)="submit()" [disabled]="submitting() || !hasSelection()">{{ submitting() ? 'Creating…' : 'Create order' }}</button>
+               [placeholder]="(selectedCustomerId ? 'orders.using_selected' : 'orders.customer_name_ph') | t" />
+        <button class="primary" (click)="submit()" [disabled]="submitting() || !hasSelection()">{{ (submitting() ? 'orders.creating' : 'orders.create') | t }}</button>
       </div>
     }
   </section>
@@ -65,28 +65,28 @@
   <!-- Orders list -->
   <section class="card">
     <div class="card-head">
-      <h2>Recent orders</h2>
+      <h2>{{ 'orders.recent' | t }}</h2>
       <span class="head-actions">
         <select [ngModel]="statusFilter()" (ngModelChange)="onStatusFilterChange($event)">
-          <option value="">All statuses</option>
-          <option value="Pending">Pending</option>
-          <option value="Confirmed">Confirmed</option>
-          <option value="Shipped">Shipped</option>
-          <option value="Delivered">Delivered</option>
-          <option value="Cancelled">Cancelled</option>
+          <option value="">{{ 'filter.all_statuses' | t }}</option>
+          <option value="Pending">{{ 'status.Pending' | t }}</option>
+          <option value="Confirmed">{{ 'status.Confirmed' | t }}</option>
+          <option value="Shipped">{{ 'status.Shipped' | t }}</option>
+          <option value="Delivered">{{ 'status.Delivered' | t }}</option>
+          <option value="Cancelled">{{ 'status.Cancelled' | t }}</option>
         </select>
-        <button class="link" (click)="downloadCsv()">⬇ CSV</button>
+        <button class="link" (click)="downloadCsv()">{{ 'common.csv' | t }}</button>
       </span>
     </div>
 
     @if (orders().length === 0) {
-      <p class="muted">No orders{{ statusFilter() ? ' with status ' + statusFilter() : '' }} yet.</p>
+      <p class="muted">{{ statusFilter() ? ('orders.none_status' | t:{ status: ('status.' + statusFilter() | t) }) : ('orders.none' | t) }}</p>
     } @else {
       @for (o of orders(); track o.id) {
         <a class="order" [class.cancelled]="o.status === 'Cancelled'" [routerLink]="['/orders', o.id]">
           <div class="order-head">
             <strong>#{{ o.id }} &middot; {{ o.customerName }}</strong>
-            <span class="status" [class]="'status ' + statusClass(o.status)">{{ o.status }}</span>
+            <span class="status" [class]="'status ' + statusClass(o.status)">{{ ('status.' + o.status) | t }}</span>
           </div>
           <div class="muted small">{{ o.createdAtUtc | date:'short' }}</div>
           <ul class="items">
@@ -95,17 +95,17 @@
             }
           </ul>
           <div class="order-foot">
-            <span class="total">Total: {{ o.total | currency }}</span>
-            <span class="view">View →</span>
+            <span class="total">{{ 'common.total' | t }}: {{ o.total | currency }}</span>
+            <span class="view">{{ 'common.view' | t }}</span>
           </div>
         </a>
       }
 
       @if (meta().totalPages > 1) {
         <div class="pager">
-          <button class="link" (click)="goto(-1)" [disabled]="!meta().hasPrevious">‹ Prev</button>
-          <span class="muted">Page {{ meta().page }} of {{ meta().totalPages }}</span>
-          <button class="link" (click)="goto(1)" [disabled]="!meta().hasNext">Next ›</button>
+          <button class="link" (click)="goto(-1)" [disabled]="!meta().hasPrevious">{{ 'common.prev' | t }}</button>
+          <span class="muted">{{ 'common.page_of' | t:{ page: meta().page, total: meta().totalPages } }}</span>
+          <button class="link" (click)="goto(1)" [disabled]="!meta().hasNext">{{ 'common.next' | t }}</button>
         </div>
       }
     }

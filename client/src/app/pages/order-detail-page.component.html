@@ -1,20 +1,20 @@
-<a class="link back" routerLink="/orders">‹ Back to orders</a>
+<a class="link back" routerLink="/orders">{{ 'order.back' | t }}</a>
 
 @if (loading()) {
-  <div class="loading"><span class="spinner"></span><span class="muted">Loading order…</span></div>
+  <div class="loading"><span class="spinner"></span><span class="muted">{{ 'order.loading' | t }}</span></div>
 } @else if (notFound()) {
-  <section class="card"><p class="muted">Order not found. It may have been removed.</p></section>
+  <section class="card"><p class="muted">{{ 'order.not_found' | t }}</p></section>
 } @else if (order()) {
   @if (order(); as o) {
   <section class="card">
     <div class="detail-head">
-      <h1 style="margin:0;">Order #{{ o.id }}</h1>
-      <span class="status" [class]="'status ' + statusClass(o.status)">{{ o.status }}</span>
+      <h1 style="margin:0;">{{ 'order.title' | t }} #{{ o.id }}</h1>
+      <span class="status" [class]="'status ' + statusClass(o.status)">{{ ('status.' + o.status) | t }}</span>
     </div>
     <div class="meta">{{ o.customerName }} &middot; {{ o.createdAtUtc | date:'medium' }}</div>
 
     <table>
-      <thead><tr><th>Product</th><th class="num">Unit price</th><th class="num">Qty</th><th class="num">Subtotal</th></tr></thead>
+      <thead><tr><th>{{ 'col.product' | t }}</th><th class="num">{{ 'col.unit_price' | t }}</th><th class="num">{{ 'col.qty' | t }}</th><th class="num">{{ 'col.subtotal' | t }}</th></tr></thead>
       <tbody>
         @for (it of o.items; track it.productId) {
           <tr>
@@ -26,29 +26,29 @@
         }
       </tbody>
     </table>
-    <div class="totals">Total: {{ o.total | currency }}</div>
+    <div class="totals">{{ 'common.total' | t }}: {{ o.total | currency }}</div>
 
     <!-- Shipment panel: shown once the order has a carrier assigned. -->
     @if (shipment(); as s) {
       <div class="ship-box">
-        <h3>🚚 Shipment</h3>
+        <h3>{{ 'order.shipment' | t }}</h3>
         <div class="ship-row">
           <span class="carrier-badge">
             <span class="dot" [style.background]="s.carrierColor"></span>{{ s.carrierName }}
           </span>
-          <span class="ship-status" [class]="shipStatusClass(s.status)">{{ s.status }}</span>
+          <span class="ship-status" [class]="shipStatusClass(s.status)">{{ ('shipStatus.' + s.status) | t }}</span>
         </div>
         <div class="ship-row" style="margin-top:8px;">
-          <span class="track">Tracking: {{ s.trackingNumber }}</span>
+          <span class="track">{{ 'order.tracking' | t }}: {{ s.trackingNumber }}</span>
           <span class="muted" style="font-size:13px;">
-            @if (s.deliveredAtUtc) { Delivered {{ s.deliveredAtUtc | date:'medium' }} }
-            @else { Shipped {{ s.createdAtUtc | date:'medium' }} }
+            @if (s.deliveredAtUtc) { {{ 'order.delivered_on' | t }} {{ s.deliveredAtUtc | date:'medium' }} }
+            @else { {{ 'order.shipped_on' | t }} {{ s.createdAtUtc | date:'medium' }} }
           </span>
         </div>
         @if (auth.isAdmin() && s.status === 'InTransit') {
           <div class="ship-actions">
-            <button class="deliver-btn" (click)="deliver()" [disabled]="busy()">{{ busy() ? '…' : 'Mark delivered' }}</button>
-            <button class="fail-btn" (click)="fail()" [disabled]="busy()">{{ busy() ? '…' : 'Report failed' }}</button>
+            <button class="deliver-btn" (click)="deliver()" [disabled]="busy()">{{ busy() ? '…' : ('order.mark_delivered' | t) }}</button>
+            <button class="fail-btn" (click)="fail()" [disabled]="busy()">{{ busy() ? '…' : ('order.report_failed' | t) }}</button>
           </div>
         }
       </div>
@@ -65,13 +65,13 @@
                 <option [value]="c.id">{{ c.name }} ({{ c.code }})</option>
               }
             </select>
-            <button class="ship-btn" (click)="ship()" [disabled]="busy() || !selectedCarrierId()">{{ busy() ? '…' : 'Ship with carrier' }}</button>
+            <button class="ship-btn" (click)="ship()" [disabled]="busy() || !selectedCarrierId()">{{ busy() ? '…' : ('order.ship_with' | t) }}</button>
           }
-          <button class="cancel-btn" (click)="cancel()" [disabled]="busy()">{{ busy() ? '…' : 'Cancel order' }}</button>
+          <button class="cancel-btn" (click)="cancel()" [disabled]="busy()">{{ busy() ? '…' : ('order.cancel' | t) }}</button>
         </div>
       }
     } @else if (!auth.isAuthenticated()) {
-      <div class="demo-note" style="margin-top:16px;">🔑 Log in as admin to ship, deliver or cancel this order.</div>
+      <div class="demo-note" style="margin-top:16px;" [innerHTML]="'demo.orderdetail_anon' | t"></div>
     }
   </section>
   }

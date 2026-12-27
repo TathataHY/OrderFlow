@@ -1,5 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { TranslatePipe } from './translate.pipe';
 
 /**
  * Consistent page header that gives each module its own identity:
@@ -12,7 +13,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-page-header',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, TranslatePipe],
   template: `
     <div class="module-head" [class.logistics]="logistics">
       <span class="mh-icon" aria-hidden="true">
@@ -51,9 +52,9 @@ import { CommonModule } from '@angular/common';
         <div class="mh-title">
           <h1>{{ title }}</h1>
           @if (logistics) {
-            <span class="mh-badge partner" title="Logistics partner module, integrated with the sales system">Partner module</span>
+            <span class="mh-badge partner" [title]="'badge.partner_title' | t">{{ 'badge.partner' | t }}</span>
           } @else {
-            <span class="mh-badge core" title="Core sales &amp; inventory system">Core</span>
+            <span class="mh-badge core" [title]="'badge.core_title' | t">{{ 'badge.core' | t }}</span>
           }
         </div>
         <p><ng-content></ng-content></p>

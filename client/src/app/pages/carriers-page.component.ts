@@ -5,43 +5,45 @@ import { CarrierService } from '../services/carrier.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { PageHeaderComponent } from '../shared/page-header.component';
+import { TranslatePipe } from '../shared/translate.pipe';
+import { I18nService } from '../services/i18n.service';
 import { Carrier, SaveCarrier } from '../models';
 
 @Component({
   selector: 'app-carriers-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, TranslatePipe],
   template: `
     <div class="head">
-      <app-page-header icon="carriers" title="Carriers" [logistics]="true" style="margin-bottom:0">Transport partners that deliver shipped orders.</app-page-header>
+      <app-page-header icon="carriers" [title]="'nav.carriers' | t" [logistics]="true" style="margin-bottom:0">{{ 'page.carriers.sub' | t }}</app-page-header>
       @if (auth.isAdmin()) {
-        <button (click)="openAdd()">+ New carrier</button>
+        <button (click)="openAdd()">{{ 'carriers.new' | t }}</button>
       }
     </div>
 
     @if (showForm()) {
       <section class="carrier-form">
-        <h3>{{ editingId() === null ? 'New carrier' : 'Edit carrier' }}</h3>
+        <h3>{{ (editingId() === null ? 'carriers.form_new' : 'carriers.form_edit') | t }}</h3>
         <div class="form-row">
-          <input [(ngModel)]="fName" placeholder="Name (e.g. Andes Express)" />
-          <input [(ngModel)]="fCode" placeholder="Code (e.g. ANDEX)" maxlength="20" style="max-width:160px;" />
+          <input [(ngModel)]="fName" [placeholder]="'carriers.name_ph' | t" />
+          <input [(ngModel)]="fCode" [placeholder]="'carriers.code_ph' | t" maxlength="20" style="max-width:160px;" />
           <label class="color-pick">
             <input type="color" [(ngModel)]="fColor" />
-            <span class="muted">Brand color</span>
+            <span class="muted">{{ 'carriers.brand_color' | t }}</span>
           </label>
         </div>
         <div class="form-actions">
-          <button (click)="save()" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
-          <button class="ghost" (click)="cancelForm()" [disabled]="saving()">Cancel</button>
+          <button (click)="save()" [disabled]="saving()">{{ (saving() ? 'common.saving' : 'common.save') | t }}</button>
+          <button class="ghost" (click)="cancelForm()" [disabled]="saving()">{{ 'common.cancel' | t }}</button>
         </div>
       </section>
     }
 
     @if (loading()) {
-      <div class="loading"><span class="spinner"></span><span class="muted">Loading carriers…</span></div>
+      <div class="loading"><span class="spinner"></span><span class="muted">{{ 'carriers.loading' | t }}</span></div>
     } @else if (loadError()) {
       <section class="card"><p class="muted">{{ loadError() }}</p>
-        <button class="ghost" (click)="load()">Refresh</button></section>
+        <button class="ghost" (click)="load()">{{ 'common.refresh' | t }}</button></section>
     } @else {
       <section class="card logi-surface">
         <div class="grid">
@@ -49,16 +51,16 @@ import { Carrier, SaveCarrier } from '../models';
             <div class="carrier-card">
               <div class="row">
                 <span class="badge"><span class="dot" [style.background]="c.color"></span>{{ c.name }}</span>
-                @if (auth.isAdmin()) { <button class="link" (click)="openEdit(c)">Edit</button> }
+                @if (auth.isAdmin()) { <button class="link" (click)="openEdit(c)">{{ 'common.edit' | t }}</button> }
               </div>
               <div class="code">{{ c.code }}</div>
               <div class="active">
                 <span class="pill" [class.on]="c.activeShipments > 0">{{ c.activeShipments }}</span>
-                in transit
+                {{ 'carriers.in_transit' | t }}
               </div>
             </div>
           }
-          @if (!carriers().length) { <p class="muted">No carriers yet.</p> }
+          @if (!carriers().length) { <p class="muted">{{ 'carriers.none' | t }}</p> }
         </div>
       </section>
     }
@@ -89,6 +91,7 @@ export class CarriersPageComponent implements OnInit {
   private readonly carrierService = inject(CarrierService);
   readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
 
   readonly carriers = signal<Carrier[]>([]);
   readonly loading = signal(false);
@@ -106,7 +109,7 @@ export class CarriersPageComponent implements OnInit {
     this.loadError.set(null);
     this.carrierService.getCarriers().subscribe({
       next: (cs) => { this.carriers.set(cs); this.loading.set(false); },
-      error: () => { this.loadError.set('Could not reach the API (free tier may be waking up). Try Refresh.'); this.loading.set(false); }
+      error: () => { this.loadError.set(this.i18n.t('api.unreachable')); this.loading.set(false); }
     });
   }
 
@@ -115,22 +118,22 @@ export class CarriersPageComponent implements OnInit {
   cancelForm(): void { this.showForm.set(false); }
 
   save(): void {
-    if (!this.fName.trim() || !this.fCode.trim()) { this.toast.show('Name and code are required.', 'error'); return; }
+    if (!this.fName.trim() || !this.fCode.trim()) { this.toast.show(this.i18n.t('toast.carrier_name_code_required'), 'error'); return; }
     this.saving.set(true);
     const id = this.editingId();
-    const done = (verb: string) => { this.toast.show(`Carrier ${verb}.`, 'success'); this.saving.set(false); this.showForm.set(false); this.load(); };
+    const done = (key: string) => { this.toast.show(this.i18n.t(key), 'success'); this.saving.set(false); this.showForm.set(false); this.load(); };
     const dto: SaveCarrier = { name: this.fName.trim(), code: this.fCode.trim(), color: this.fColor };
 
     if (id === null) {
-      this.carrierService.createCarrier(dto).subscribe({ next: () => done('created'), error: (e) => this.err(e, 'Could not create the carrier.') });
+      this.carrierService.createCarrier(dto).subscribe({ next: () => done('toast.carrier_created'), error: (e) => this.err(e, 'toast.could_not_create_carrier') });
     } else {
-      this.carrierService.updateCarrier({ ...dto, id }).subscribe({ next: () => done('updated'), error: (e) => this.err(e, 'Could not update the carrier.') });
+      this.carrierService.updateCarrier({ ...dto, id }).subscribe({ next: () => done('toast.carrier_updated'), error: (e) => this.err(e, 'toast.could_not_update_carrier') });
     }
   }
 
-  private err(e: any, fallback: string): void {
+  private err(e: any, fallbackKey: string): void {
     this.saving.set(false);
-    if (e?.status === 401) { this.auth.logout(); this.toast.show('Your session expired. Please log in again.', 'error'); return; }
-    this.toast.show(e?.error?.errors?.[0] ?? e?.error?.detail ?? fallback, 'error');
+    if (e?.status === 401) { this.auth.logout(); this.toast.show(this.i18n.t('toast.session_expired'), 'error'); return; }
+    this.toast.show(e?.error?.errors?.[0] ?? e?.error?.detail ?? this.i18n.t(fallbackKey), 'error');
   }
 }

@@ -1,9 +1,9 @@
-<a class="link back" routerLink="/customers">‹ Back to customers</a>
+<a class="link back" routerLink="/customers">{{ 'cust.back' | t }}</a>
 
 @if (loading()) {
-  <div class="card"><div class="loading"><span class="spinner"></span><span class="muted">Loading customer…</span></div></div>
+  <div class="card"><div class="loading"><span class="spinner"></span><span class="muted">{{ 'cust.loading' | t }}</span></div></div>
 } @else if (notFound()) {
-  <div class="card"><p class="muted">Customer not found.</p></div>
+  <div class="card"><p class="muted">{{ 'cust.not_found' | t }}</p></div>
 } @else if (customer()) {
   @if (customer(); as c) {
     <div class="card">
@@ -11,23 +11,23 @@
         <h1 style="margin:0;">{{ c.name }}</h1>
       </div>
       <p class="meta">
-        {{ c.email || 'No email' }} &middot; {{ c.phone || 'No phone' }}
-        &middot; Customer since {{ c.createdAtUtc | date:'mediumDate' }}
+        {{ c.email || ('cust.no_email' | t) }} &middot; {{ c.phone || ('cust.no_phone' | t) }}
+        &middot; {{ 'cust.since' | t }} {{ c.createdAtUtc | date:'mediumDate' }}
       </p>
 
       <div class="stat-row">
-        <div class="stat"><div class="label">Orders</div><div class="value">{{ c.ordersCount }}</div></div>
-        <div class="stat"><div class="label">Total spent</div><div class="value">{{ c.totalSpent | currency }}</div></div>
+        <div class="stat"><div class="label">{{ 'col.orders' | t }}</div><div class="value">{{ c.ordersCount }}</div></div>
+        <div class="stat"><div class="label">{{ 'col.total_spent' | t }}</div><div class="value">{{ c.totalSpent | currency }}</div></div>
       </div>
 
-      <h3 style="margin:0 0 10px;">Order history</h3>
+      <h3 style="margin:0 0 10px;">{{ 'cust.history' | t }}</h3>
       <table>
         <thead>
           <tr>
-            <th>Order</th>
-            <th>Date</th>
-            <th>Status</th>
-            <th class="num">Total</th>
+            <th>{{ 'col.order' | t }}</th>
+            <th>{{ 'col.date' | t }}</th>
+            <th>{{ 'col.status' | t }}</th>
+            <th class="num">{{ 'common.total' | t }}</th>
             <th></th>
           </tr>
         </thead>
@@ -36,12 +36,12 @@
             <tr>
               <td class="ordlink"><a [routerLink]="['/orders', o.id]">#{{ o.id }}</a></td>
               <td class="muted">{{ o.createdAtUtc | date:'short' }}</td>
-              <td><span class="status" [class]="statusClass(o.status)">{{ o.status }}</span></td>
+              <td><span class="status" [class]="statusClass(o.status)">{{ ('status.' + o.status) | t }}</span></td>
               <td class="num">{{ o.total | currency }}</td>
-              <td class="center"><a class="link" [routerLink]="['/orders', o.id]">View →</a></td>
+              <td class="center"><a class="link" [routerLink]="['/orders', o.id]">{{ 'common.view' | t }}</a></td>
             </tr>
           } @empty {
-            <tr><td colspan="5" class="muted center">No orders yet for this customer.</td></tr>
+            <tr><td colspan="5" class="muted center">{{ 'cust.no_orders' | t }}</td></tr>
           }
         </tbody>
       </table>

@@ -4,11 +4,13 @@ import { AuthService } from '../services/auth.service';
 import { ThemeService } from '../services/theme.service';
 import { ToastService } from '../services/toast.service';
 import { RealtimeService } from '../services/realtime.service';
+import { I18nService } from '../services/i18n.service';
+import { TranslatePipe } from './translate.pipe';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
     <nav class="nav">
       <a class="brand" routerLink="/">Order<span>Flow</span></a>
@@ -16,44 +18,48 @@ import { RealtimeService } from '../services/realtime.service';
       <div class="links">
         <!-- Sales & inventory core (green accent) -->
         <div class="group sales">
-          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Dashboard</a>
-          <a routerLink="/products" routerLinkActive="active">Products</a>
-          <a routerLink="/orders" routerLinkActive="active">Orders</a>
-          <a routerLink="/customers" routerLinkActive="active">Customers</a>
+          <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'nav.dashboard' | t }}</a>
+          <a routerLink="/products" routerLinkActive="active">{{ 'nav.products' | t }}</a>
+          <a routerLink="/orders" routerLinkActive="active">{{ 'nav.orders' | t }}</a>
+          <a routerLink="/customers" routerLinkActive="active">{{ 'nav.customers' | t }}</a>
         </div>
 
         <!-- Logistics partner module: a separate rubro plugged into the core (blue accent) -->
-        <div class="group logistics" title="Logistics partner module — integrated with the sales system">
+        <div class="group logistics" [title]="'nav.logistics_title' | t">
           <span class="group-tag">
             <svg class="tag-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 17h4V5H2v12h3" /><path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1" />
               <circle cx="7.5" cy="17.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" />
             </svg>
-            Logistics
+            {{ 'nav.logistics' | t }}
           </span>
-          <a routerLink="/shipments" routerLinkActive="active">Shipments</a>
-          <a routerLink="/carriers" routerLinkActive="active">Carriers</a>
+          <a routerLink="/shipments" routerLinkActive="active">{{ 'nav.shipments' | t }}</a>
+          <a routerLink="/carriers" routerLinkActive="active">{{ 'nav.carriers' | t }}</a>
         </div>
       </div>
 
       <div class="right">
-        <span class="live" [class.on]="realtime.connected()" [title]="realtime.connected() ? 'Real-time connected' : 'Reconnecting…'">
-          <span class="live-dot"></span>Live
+        <span class="live" [class.on]="realtime.connected()" [title]="realtime.connected() ? ('nav.live_on' | t) : ('nav.live_off' | t)">
+          <span class="live-dot"></span>{{ 'nav.live' | t }}
         </span>
+        <div class="lang-seg" role="group" aria-label="Language">
+          <button type="button" [class.on]="i18n.lang() === 'en'" (click)="i18n.setLang('en')" aria-label="English">EN</button>
+          <button type="button" [class.on]="i18n.lang() === 'es'" (click)="i18n.setLang('es')" aria-label="Español">ES</button>
+        </div>
         <div class="theme-seg" role="group" aria-label="Theme">
           <button type="button" [class.on]="theme.mode() === 'system'"
-            (click)="theme.setMode('system')" title="Match system" aria-label="System theme">🖥️</button>
+            (click)="theme.setMode('system')" [title]="'nav.theme_system' | t" aria-label="System theme">🖥️</button>
           <button type="button" [class.on]="theme.mode() === 'light'"
-            (click)="theme.setMode('light')" title="Light" aria-label="Light theme">☀️</button>
+            (click)="theme.setMode('light')" [title]="'nav.theme_light' | t" aria-label="Light theme">☀️</button>
           <button type="button" [class.on]="theme.mode() === 'dark'"
-            (click)="theme.setMode('dark')" title="Dark" aria-label="Dark theme">🌙</button>
+            (click)="theme.setMode('dark')" [title]="'nav.theme_dark' | t" aria-label="Dark theme">🌙</button>
         </div>
         @if (auth.isAuthenticated()) {
           <span class="who">{{ auth.username() }}</span>
-          <button class="link" (click)="logout()">Logout</button>
+          <button class="link" (click)="logout()">{{ 'nav.logout' | t }}</button>
         } @else {
-          <a class="login" routerLink="/login">Login</a>
+          <a class="login" routerLink="/login">{{ 'nav.login' | t }}</a>
         }
       </div>
     </nav>
@@ -107,6 +113,17 @@ import { RealtimeService } from '../services/realtime.service';
       opacity: 1; background: var(--card);
       box-shadow: 0 1px 2px var(--shadow);
     }
+    .lang-seg {
+      display: inline-flex; gap: 2px; padding: 2px;
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 9px;
+    }
+    .lang-seg button {
+      background: transparent; border: none; border-radius: 7px;
+      padding: 4px 8px; cursor: pointer; font-size: 11px; font-weight: 800; letter-spacing: 0.3px;
+      color: var(--muted); opacity: 0.7; transition: opacity .12s ease, background .12s ease, color .12s ease;
+    }
+    .lang-seg button:hover { opacity: 1; }
+    .lang-seg button.on { opacity: 1; color: var(--text); background: var(--card); box-shadow: 0 1px 2px var(--shadow); }
     .login {
       text-decoration: none; background: var(--green); color: #07140d;
       font-weight: 700; font-size: 14px; padding: 7px 14px; border-radius: 8px;
@@ -123,10 +140,11 @@ export class NavbarComponent {
   readonly auth = inject(AuthService);
   readonly theme = inject(ThemeService);
   readonly realtime = inject(RealtimeService);
+  readonly i18n = inject(I18nService);
   private readonly toast = inject(ToastService);
 
   logout(): void {
     this.auth.logout();
-    this.toast.show('Logged out.', 'success');
+    this.toast.show(this.i18n.t('toast.logged_out'), 'success');
   }
 }

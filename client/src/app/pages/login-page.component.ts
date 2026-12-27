@@ -3,33 +3,32 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
+import { I18nService } from '../services/i18n.service';
+import { TranslatePipe } from '../shared/translate.pipe';
 
 @Component({
   selector: 'app-login-page',
   standalone: true,
-  imports: [FormsModule],
+  imports: [FormsModule, TranslatePipe],
   template: `
     <div class="login-wrap">
       <div class="card login-card">
-        <h2>Sign in</h2>
-        <p class="muted small">
-          Two demo roles: <code>demo</code> / <code>demo12345</code> (Admin — full access)
-          and <code>viewer</code> / <code>viewer12345</code> (read-only).
-        </p>
+        <h2>{{ 'login.title' | t }}</h2>
+        <p class="muted small" [innerHTML]="'login.sub' | t"></p>
 
         <label class="field">
-          <span>Username</span>
+          <span>{{ 'login.username' | t }}</span>
           <input type="text" [(ngModel)]="username" autocomplete="username" (keyup.enter)="submit()" />
         </label>
         <label class="field">
-          <span>Password</span>
+          <span>{{ 'login.password' | t }}</span>
           <input type="password" [(ngModel)]="password" autocomplete="current-password" (keyup.enter)="submit()" />
         </label>
 
         <div class="actions">
-          <button class="primary" (click)="submit()" [disabled]="loading()">{{ loading() ? 'Signing in…' : 'Sign in' }}</button>
-          <button class="link" (click)="useDemo()" [disabled]="loading()">Use demo (Admin)</button>
-          <button class="link" (click)="useViewer()" [disabled]="loading()">Use viewer</button>
+          <button class="primary" (click)="submit()" [disabled]="loading()">{{ (loading() ? 'login.signing' : 'login.signin') | t }}</button>
+          <button class="link" (click)="useDemo()" [disabled]="loading()">{{ 'login.use_demo' | t }}</button>
+          <button class="link" (click)="useViewer()" [disabled]="loading()">{{ 'login.use_viewer' | t }}</button>
         </div>
       </div>
     </div>
@@ -49,6 +48,7 @@ export class LoginPageComponent {
   private readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
 
   username = '';
   password = '';
@@ -56,17 +56,17 @@ export class LoginPageComponent {
 
   submit(): void {
     if (!this.username.trim() || !this.password) {
-      this.toast.show('Enter username and password.', 'error');
+      this.toast.show(this.i18n.t('toast.enter_credentials'), 'error');
       return;
     }
     this.loading.set(true);
     this.auth.login(this.username.trim(), this.password).subscribe({
       next: (res) => {
-        this.toast.show(`Welcome, ${res.username}.`, 'success');
+        this.toast.show(this.i18n.t('toast.welcome', { name: res.username }), 'success');
         this.router.navigateByUrl('/');
       },
       error: () => {
-        this.toast.show('Invalid username or password.', 'error');
+        this.toast.show(this.i18n.t('toast.invalid_login'), 'error');
         this.loading.set(false);
       }
     });

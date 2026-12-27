@@ -1,51 +1,51 @@
-<app-page-header icon="products" title="Products">Inventory catalog &middot; {{ meta().totalCount }} products</app-page-header>
+<app-page-header icon="products" [title]="'nav.products' | t">{{ 'page.products.sub' | t:{ count: meta().totalCount } }}</app-page-header>
 
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 
 @if (!auth.isAuthenticated()) {
-  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in as <code>demo</code> (Admin) to add or edit products.</div>
+  <div class="demo-note" style="margin-bottom:16px;" [innerHTML]="'demo.products_anon' | t"></div>
 } @else if (!auth.isAdmin()) {
-  <div class="demo-note" style="margin-bottom:16px;">👁️ You are signed in as <strong>viewer</strong> (read-only). Log in as <code>demo</code> to make changes.</div>
+  <div class="demo-note" style="margin-bottom:16px;" [innerHTML]="'demo.products_viewer' | t"></div>
 }
 
 <section class="card">
   <div class="toolbar">
-    <input type="search" class="search" [ngModel]="search()" (ngModelChange)="onSearchChange($event)" placeholder="Search by name or SKU…" />
+    <input type="search" class="search" [ngModel]="search()" (ngModelChange)="onSearchChange($event)" [placeholder]="'products.search_ph' | t" />
     @if (auth.isAdmin()) {
-      <button class="primary" (click)="openAdd()">+ Add product</button>
+      <button class="primary" (click)="openAdd()">{{ 'products.add' | t }}</button>
     }
-    <button class="link" (click)="downloadCsv()">⬇ Export CSV</button>
-    <button class="link" (click)="load(meta().page)" [disabled]="loading()">Refresh</button>
+    <button class="link" (click)="downloadCsv()">{{ 'common.export_csv' | t }}</button>
+    <button class="link" (click)="load(meta().page)" [disabled]="loading()">{{ 'common.refresh' | t }}</button>
   </div>
 
   @if (showForm()) {
     <div class="product-form">
-      <h3>{{ editingId() === null ? 'New product' : 'Edit product' }}</h3>
+      <h3>{{ (editingId() === null ? 'products.form_new' : 'products.form_edit') | t }}</h3>
       <div class="form-row">
-        <input type="text" [(ngModel)]="pName" placeholder="Name" />
-        <input type="text" [(ngModel)]="pSku" placeholder="SKU" />
+        <input type="text" [(ngModel)]="pName" [placeholder]="'field.name' | t" />
+        <input type="text" [(ngModel)]="pSku" [placeholder]="'field.sku' | t" />
       </div>
       <div class="form-row">
-        <label>Price <input type="number" min="0" step="0.01" [(ngModel)]="pPrice" /></label>
-        <label>Stock <input type="number" min="0" step="1" [(ngModel)]="pStock" /></label>
+        <label>{{ 'field.price' | t }} <input type="number" min="0" step="0.01" [(ngModel)]="pPrice" /></label>
+        <label>{{ 'field.stock' | t }} <input type="number" min="0" step="1" [(ngModel)]="pStock" /></label>
       </div>
       <div class="form-actions">
-        <button class="primary" (click)="save()" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
-        <button class="link" (click)="cancelForm()">Cancel</button>
+        <button class="primary" (click)="save()" [disabled]="saving()">{{ (saving() ? 'common.saving' : 'common.save') | t }}</button>
+        <button class="link" (click)="cancelForm()">{{ 'common.cancel' | t }}</button>
       </div>
     </div>
   }
 
   @if (loading()) {
-    <div class="loading"><span class="spinner"></span><span class="muted">Loading products…</span></div>
+    <div class="loading"><span class="spinner"></span><span class="muted">{{ 'products.loading' | t }}</span></div>
   } @else {
     <table>
       <thead>
         <tr>
-          <th class="sortable" (click)="toggleSort('name')">Product {{ sortIcon('name') }}</th>
-          <th>SKU</th>
-          <th class="num sortable" (click)="toggleSort('price')">Price {{ sortIcon('price') }}</th>
-          <th class="num sortable" (click)="toggleSort('stockQuantity')">Stock {{ sortIcon('stockQuantity') }}</th>
+          <th class="sortable" (click)="toggleSort('name')">{{ 'col.product' | t }} {{ sortIcon('name') }}</th>
+          <th>{{ 'col.sku' | t }}</th>
+          <th class="num sortable" (click)="toggleSort('price')">{{ 'col.price' | t }} {{ sortIcon('price') }}</th>
+          <th class="num sortable" (click)="toggleSort('stockQuantity')">{{ 'col.stock' | t }} {{ sortIcon('stockQuantity') }}</th>
           @if (auth.isAdmin()) { <th></th> }
         </tr>
       </thead>
@@ -56,25 +56,25 @@
             <td class="muted">{{ p.sku }}</td>
             <td class="num">{{ p.price | currency }}</td>
             <td class="num">
-              @if (stockLevel(p) === 'out') { <span class="badge out">Out of stock</span> }
-              @else if (stockLevel(p) === 'low') { <span class="badge low">{{ p.stockQuantity }} left</span> }
+              @if (stockLevel(p) === 'out') { <span class="badge out">{{ 'badge.out' | t }}</span> }
+              @else if (stockLevel(p) === 'low') { <span class="badge low">{{ 'badge.left' | t:{ n: p.stockQuantity } }}</span> }
               @else { {{ p.stockQuantity }} }
             </td>
             @if (auth.isAdmin()) {
-              <td class="center"><button class="link" (click)="openEdit(p)">Edit</button></td>
+              <td class="center"><button class="link" (click)="openEdit(p)">{{ 'common.edit' | t }}</button></td>
             }
           </tr>
         } @empty {
-          <tr><td [attr.colspan]="auth.isAdmin() ? 5 : 4" class="muted center">No products found.</td></tr>
+          <tr><td [attr.colspan]="auth.isAdmin() ? 5 : 4" class="muted center">{{ 'products.none' | t }}</td></tr>
         }
       </tbody>
     </table>
 
     @if (meta().totalPages > 1) {
       <div class="pager">
-        <button class="link" (click)="goto(-1)" [disabled]="!meta().hasPrevious">‹ Prev</button>
-        <span class="muted">Page {{ meta().page }} of {{ meta().totalPages }}</span>
-        <button class="link" (click)="goto(1)" [disabled]="!meta().hasNext">Next ›</button>
+        <button class="link" (click)="goto(-1)" [disabled]="!meta().hasPrevious">{{ 'common.prev' | t }}</button>
+        <span class="muted">{{ 'common.page_of' | t:{ page: meta().page, total: meta().totalPages } }}</span>
+        <button class="link" (click)="goto(1)" [disabled]="!meta().hasNext">{{ 'common.next' | t }}</button>
       </div>
     }
   }

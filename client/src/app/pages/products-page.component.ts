@@ -5,6 +5,8 @@ import { ProductService } from '../services/product.service';
 import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { PageHeaderComponent } from '../shared/page-header.component';
+import { TranslatePipe } from '../shared/translate.pipe';
+import { I18nService } from '../services/i18n.service';
 import { CreateProduct, Product, UpdateProduct } from '../models';
 
 type SortKey = 'name' | 'price' | 'stockQuantity';
@@ -16,7 +18,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-products-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, PageHeaderComponent],
+  imports: [CommonModule, FormsModule, PageHeaderComponent, TranslatePipe],
   templateUrl: './products-page.component.html',
   styles: [`
     .toolbar { display: flex; gap: 10px; margin-bottom: 14px; }
@@ -34,6 +36,7 @@ export class ProductsPageComponent implements OnInit {
   private readonly productService = inject(ProductService);
   readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
 
   readonly products = signal<Product[]>([]);
   readonly meta = signal<PageMeta>(EMPTY_META);
@@ -71,7 +74,7 @@ export class ProductsPageComponent implements OnInit {
         this.meta.set({ page: res.page, totalPages: res.totalPages, totalCount: res.totalCount, hasPrevious: res.hasPrevious, hasNext: res.hasNext });
         this.loading.set(false);
       },
-      error: () => { this.loadError.set('Could not reach the API (free tier may be waking up). Try Refresh.'); this.loading.set(false); }
+      error: () => { this.loadError.set(this.i18n.t('api.unreachable')); this.loading.set(false); }
     });
   }
 
@@ -110,23 +113,23 @@ export class ProductsPageComponent implements OnInit {
   cancelForm(): void { this.showForm.set(false); }
 
   save(): void {
-    if (!this.pName.trim() || !this.pSku.trim()) { this.toast.show('Name and SKU are required.', 'error'); return; }
+    if (!this.pName.trim() || !this.pSku.trim()) { this.toast.show(this.i18n.t('toast.product_name_sku_required'), 'error'); return; }
     this.saving.set(true);
     const id = this.editingId();
-    const done = (verb: string) => { this.toast.show(`Product ${verb}.`, 'success'); this.saving.set(false); this.showForm.set(false); this.load(this.meta().page); };
+    const done = (key: string) => { this.toast.show(this.i18n.t(key), 'success'); this.saving.set(false); this.showForm.set(false); this.load(this.meta().page); };
 
     if (id === null) {
       const dto: CreateProduct = { name: this.pName.trim(), sku: this.pSku.trim(), price: this.pPrice, stockQuantity: this.pStock };
-      this.productService.createProduct(dto).subscribe({ next: () => done('created'), error: (e) => this.err(e, 'Could not create the product.') });
+      this.productService.createProduct(dto).subscribe({ next: () => done('toast.product_created'), error: (e) => this.err(e, 'toast.could_not_create_product') });
     } else {
       const dto: UpdateProduct = { id, name: this.pName.trim(), sku: this.pSku.trim(), price: this.pPrice, stockQuantity: this.pStock };
-      this.productService.updateProduct(dto).subscribe({ next: () => done('updated'), error: (e) => this.err(e, 'Could not update the product.') });
+      this.productService.updateProduct(dto).subscribe({ next: () => done('toast.product_updated'), error: (e) => this.err(e, 'toast.could_not_update_product') });
     }
   }
 
-  private err(e: any, fallback: string): void {
+  private err(e: any, fallbackKey: string): void {
     this.saving.set(false);
-    if (e?.status === 401) { this.auth.logout(); this.toast.show('Your session expired. Please log in again.', 'error'); return; }
-    this.toast.show(e?.error?.errors?.[0] ?? fallback, 'error');
+    if (e?.status === 401) { this.auth.logout(); this.toast.show(this.i18n.t('toast.session_expired'), 'error'); return; }
+    this.toast.show(e?.error?.errors?.[0] ?? this.i18n.t(fallbackKey), 'error');
   }
 }

@@ -9,6 +9,8 @@ import { AuthService } from '../services/auth.service';
 import { ToastService } from '../services/toast.service';
 import { RealtimeService } from '../services/realtime.service';
 import { PageHeaderComponent } from '../shared/page-header.component';
+import { TranslatePipe } from '../shared/translate.pipe';
+import { I18nService } from '../services/i18n.service';
 import { CreateOrder, Customer, Order, Product } from '../models';
 
 interface PageMeta { page: number; totalPages: number; totalCount: number; hasPrevious: boolean; hasNext: boolean; }
@@ -18,7 +20,7 @@ const PAGE_SIZE = 10;
 @Component({
   selector: 'app-orders-page',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent],
+  imports: [CommonModule, FormsModule, RouterLink, PageHeaderComponent, TranslatePipe],
   templateUrl: './orders-page.component.html',
   styles: [`
     .grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
@@ -49,6 +51,7 @@ export class OrdersPageComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly toast = inject(ToastService);
   private readonly realtime = inject(RealtimeService);
+  private readonly i18n = inject(I18nService);
 
   constructor() {
     // Live refresh: when any order changes, reload the list and stock.
@@ -90,7 +93,7 @@ export class OrdersPageComponent implements OnInit {
   loadProducts(): void {
     this.productService.getProducts(1, 50).subscribe({
       next: (res) => this.products.set(res.items),
-      error: () => this.loadError.set('Could not reach the API (free tier may be waking up).')
+      error: () => this.loadError.set(this.i18n.t('api.unreachable'))
     });
   }
 
@@ -123,7 +126,7 @@ export class OrdersPageComponent implements OnInit {
   }
 
   submit(): void {
-    if (!this.auth.isAdmin()) { this.toast.show('Log in as demo (Admin) to create orders.', 'error'); return; }
+    if (!this.auth.isAdmin()) { this.toast.show(this.i18n.t('toast.login_admin_orders'), 'error'); return; }
     const q = this.quantities();
     const items = this.products().filter((p) => (q[p.id] ?? 0) > 0).map((p) => ({ productId: p.id, quantity: q[p.id] }));
 
@@ -132,14 +135,14 @@ export class OrdersPageComponent implements OnInit {
       ? this.customers().find((c) => c.id === Number(this.selectedCustomerId))
       : undefined;
     const name = chosen ? chosen.name : this.customerName.trim();
-    if (!name) { this.toast.show('Choose a customer or enter a name.', 'error'); return; }
-    if (items.length === 0) { this.toast.show('Add at least one product with a quantity.', 'error'); return; }
+    if (!name) { this.toast.show(this.i18n.t('toast.choose_customer'), 'error'); return; }
+    if (items.length === 0) { this.toast.show(this.i18n.t('toast.add_product_qty'), 'error'); return; }
 
     const dto: CreateOrder = { customerName: name, items, customerId: chosen ? chosen.id : null };
     this.submitting.set(true);
     this.orderService.createOrder(dto).subscribe({
       next: (order) => {
-        this.toast.show(`Order #${order.id} created — total $${order.total.toFixed(2)}.`, 'success');
+        this.toast.show(this.i18n.t('toast.order_created', { n: order.id, total: '$' + order.total.toFixed(2) }), 'success');
         this.customerName = '';
         this.selectedCustomerId = '';
         this.quantities.set({});
@@ -149,8 +152,8 @@ export class OrdersPageComponent implements OnInit {
       },
       error: (e) => {
         this.submitting.set(false);
-        if (e?.status === 401) { this.auth.logout(); this.toast.show('Your session expired. Please log in again.', 'error'); return; }
-        this.toast.show(e?.error?.errors?.[0] ?? 'Could not create the order.', 'error');
+        if (e?.status === 401) { this.auth.logout(); this.toast.show(this.i18n.t('toast.session_expired'), 'error'); return; }
+        this.toast.show(e?.error?.errors?.[0] ?? this.i18n.t('toast.could_not_create_order'), 'error');
       }
     });
   }

@@ -1,4 +1,4 @@
-<app-page-header icon="dashboard" title="Dashboard">Live overview of inventory and orders</app-page-header>
+<app-page-header icon="dashboard" [title]="'nav.dashboard' | t">{{ 'page.dashboard.sub' | t }}</app-page-header>
 
 <section class="controls">
   <div class="presets">
@@ -11,35 +11,35 @@
     <input type="date" [(ngModel)]="from" aria-label="From date" />
     <span class="muted">→</span>
     <input type="date" [(ngModel)]="to" aria-label="To date" />
-    <button class="primary sm" (click)="applyRange()" [disabled]="!from || !to">Apply</button>
-    @if (activeRange()) { <button class="link" (click)="clearRange()">Clear</button> }
+    <button class="primary sm" (click)="applyRange()" [disabled]="!from || !to">{{ 'dash.apply' | t }}</button>
+    @if (activeRange()) { <button class="link" (click)="clearRange()">{{ 'common.clear' | t }}</button> }
   </div>
-  <button class="link export" (click)="downloadCsv()">⬇ Export orders CSV</button>
+  <button class="link export" (click)="downloadCsv()">{{ 'dash.export_orders' | t }}</button>
 </section>
 
 @if (activeRange(); as r) {
-  <div class="demo-note" style="margin-bottom:16px;">📅 Showing orders from <strong>{{ r.from }}</strong> to <strong>{{ r.to }}</strong>.</div>
+  <div class="demo-note" style="margin-bottom:16px;" [innerHTML]="'dash.showing_range' | t:{ from: r.from, to: r.to }"></div>
 }
 
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 
 @if (loading()) {
-  <div class="loading"><span class="spinner"></span><span class="muted">Loading dashboard…</span></div>
+  <div class="loading"><span class="spinner"></span><span class="muted">{{ 'dash.loading' | t }}</span></div>
 } @else if (data()) {
   @if (data(); as d) {
   <!-- Stat tiles -->
   <div class="stats">
     <a class="stat" routerLink="/products">
       <span class="stat-value">{{ d.totalProducts }}</span>
-      <span class="stat-label">Products</span>
+      <span class="stat-label">{{ 'dash.stat_products' | t }}</span>
     </a>
     <a class="stat" routerLink="/orders">
       <span class="stat-value">{{ d.totalOrders }}</span>
-      <span class="stat-label">Orders</span>
+      <span class="stat-label">{{ 'dash.stat_orders' | t }}</span>
     </a>
     <div class="stat">
       <span class="stat-value">{{ d.revenue | currency }}</span>
-      <span class="stat-label">Revenue</span>
+      <span class="stat-label">{{ 'dash.stat_revenue' | t }}</span>
     </div>
   </div>
 
@@ -67,7 +67,7 @@
         </span>
         <span>
           <span class="tv">{{ t.value }}</span><br />
-          <span class="tl">{{ t.label }}</span>
+          <span class="tl">{{ t.key | t }}</span>
         </span>
       </a>
     }
@@ -76,7 +76,7 @@
   <div class="charts">
     <!-- Revenue over time -->
     <section class="card chart-card">
-      <div class="card-head"><h2>Revenue — last {{ d.revenueByDay.length }} days</h2></div>
+      <div class="card-head"><h2>{{ 'dash.revenue_days' | t:{ n: d.revenueByDay.length } }}</h2></div>
       <div class="chart-body">
         <svg [attr.viewBox]="'0 0 ' + rev().W + ' ' + rev().H" class="revchart" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Revenue over time">
           <defs>
@@ -112,7 +112,7 @@
 
         <div class="axis">
           <span>{{ shortDate(d.revenueByDay[0].date) }}</span>
-          <span class="muted small">max {{ rev().niceMax | currency }}</span>
+          <span class="muted small">{{ 'dash.max' | t }} {{ rev().niceMax | currency }}</span>
           <span>{{ shortDate(d.revenueByDay[d.revenueByDay.length - 1].date) }}</span>
         </div>
       </div>
@@ -120,11 +120,11 @@
 
     <!-- Orders by status -->
     <section class="card chart-card">
-      <div class="card-head"><h2>Orders by status</h2></div>
+      <div class="card-head"><h2>{{ 'dash.orders_by_status' | t }}</h2></div>
       <div class="bars">
         @for (b of statusBars(); track b.label) {
           <div class="bar-row">
-            <span class="bar-label">{{ b.label }}</span>
+            <span class="bar-label">{{ b.key | t }}</span>
             <div class="bar-track"><div class="bar-fill" [class]="'bar-fill ' + b.cls" [style.width.%]="b.pct"></div></div>
             <span class="bar-value">{{ b.value }}</span>
           </div>
@@ -136,22 +136,22 @@
   <!-- Low stock -->
   <section class="card">
     <div class="card-head">
-      <h2>Low stock</h2>
-      <a class="link" routerLink="/products">Manage products →</a>
+      <h2>{{ 'dash.low_stock' | t }}</h2>
+      <a class="link" routerLink="/products">{{ 'dash.manage_products' | t }}</a>
     </div>
     @if (d.lowStock.length === 0) {
-      <p class="muted">All products are well stocked. 👍</p>
+      <p class="muted">{{ 'dash.all_stocked' | t }}</p>
     } @else {
       <table>
-        <thead><tr><th>Product</th><th>SKU</th><th class="num">Stock</th></tr></thead>
+        <thead><tr><th>{{ 'col.product' | t }}</th><th>{{ 'col.sku' | t }}</th><th class="num">{{ 'col.stock' | t }}</th></tr></thead>
         <tbody>
           @for (p of d.lowStock; track p.id) {
             <tr>
               <td class="pname">{{ p.name }}</td>
               <td class="muted">{{ p.sku }}</td>
               <td class="num">
-                @if (p.stockQuantity <= 0) { <span class="badge out">Out of stock</span> }
-                @else { <span class="badge low">{{ p.stockQuantity }} left</span> }
+                @if (p.stockQuantity <= 0) { <span class="badge out">{{ 'badge.out' | t }}</span> }
+                @else { <span class="badge low">{{ 'badge.left' | t:{ n: p.stockQuantity } }}</span> }
               </td>
             </tr>
           }

@@ -1,47 +1,47 @@
-<app-page-header icon="customers" title="Customers">Directory &middot; {{ meta().totalCount }} customers</app-page-header>
+<app-page-header icon="customers" [title]="'nav.customers' | t">{{ 'page.customers.sub' | t:{ count: meta().totalCount } }}</app-page-header>
 
 @if (loadError()) { <div class="banner error">{{ loadError() }}</div> }
 
 @if (!auth.isAuthenticated()) {
-  <div class="demo-note" style="margin-bottom:16px;">🔑 Log in as <code>demo</code> (Admin) to add or edit customers.</div>
+  <div class="demo-note" style="margin-bottom:16px;" [innerHTML]="'demo.customers_anon' | t"></div>
 } @else if (!auth.isAdmin()) {
-  <div class="demo-note" style="margin-bottom:16px;">👁️ You are signed in as <strong>viewer</strong> (read-only).</div>
+  <div class="demo-note" style="margin-bottom:16px;" [innerHTML]="'demo.viewer_short' | t"></div>
 }
 
 <section class="card">
   <div class="toolbar">
-    <input type="search" class="search" [ngModel]="search()" (ngModelChange)="onSearchChange($event)" placeholder="Search by name or email…" />
+    <input type="search" class="search" [ngModel]="search()" (ngModelChange)="onSearchChange($event)" [placeholder]="'customers.search_ph' | t" />
     @if (auth.isAdmin()) {
-      <button class="primary" (click)="openAdd()">+ Add customer</button>
+      <button class="primary" (click)="openAdd()">{{ 'customers.add' | t }}</button>
     }
-    <button class="link" (click)="load(meta().page)" [disabled]="loading()">Refresh</button>
+    <button class="link" (click)="load(meta().page)" [disabled]="loading()">{{ 'common.refresh' | t }}</button>
   </div>
 
   @if (showForm()) {
     <div class="customer-form">
-      <h3>{{ editingId() === null ? 'New customer' : 'Edit customer' }}</h3>
+      <h3>{{ (editingId() === null ? 'customers.form_new' : 'customers.form_edit') | t }}</h3>
       <div class="form-row">
-        <input type="text" [(ngModel)]="cName" placeholder="Name" />
-        <input type="email" [(ngModel)]="cEmail" placeholder="Email (optional)" />
-        <input type="text" [(ngModel)]="cPhone" placeholder="Phone (optional)" />
+        <input type="text" [(ngModel)]="cName" [placeholder]="'field.name' | t" />
+        <input type="email" [(ngModel)]="cEmail" [placeholder]="'field.email_opt' | t" />
+        <input type="text" [(ngModel)]="cPhone" [placeholder]="'field.phone_opt' | t" />
       </div>
       <div class="form-actions">
-        <button class="primary" (click)="save()" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
-        <button class="link" (click)="cancelForm()">Cancel</button>
+        <button class="primary" (click)="save()" [disabled]="saving()">{{ (saving() ? 'common.saving' : 'common.save') | t }}</button>
+        <button class="link" (click)="cancelForm()">{{ 'common.cancel' | t }}</button>
       </div>
     </div>
   }
 
   @if (loading()) {
-    <div class="loading"><span class="spinner"></span><span class="muted">Loading customers…</span></div>
+    <div class="loading"><span class="spinner"></span><span class="muted">{{ 'customers.loading' | t }}</span></div>
   } @else {
     <table>
       <thead>
         <tr>
-          <th>Customer</th>
-          <th>Contact</th>
-          <th class="num">Orders</th>
-          <th class="num">Total spent</th>
+          <th>{{ 'col.customer' | t }}</th>
+          <th>{{ 'col.contact' | t }}</th>
+          <th class="num">{{ 'col.orders' | t }}</th>
+          <th class="num">{{ 'col.total_spent' | t }}</th>
           @if (auth.isAdmin()) { <th></th> }
         </tr>
       </thead>
@@ -53,20 +53,20 @@
             <td class="num">{{ c.ordersCount }}</td>
             <td class="num">{{ c.totalSpent | currency }}</td>
             @if (auth.isAdmin()) {
-              <td class="center"><button class="link" (click)="openEdit(c)">Edit</button></td>
+              <td class="center"><button class="link" (click)="openEdit(c)">{{ 'common.edit' | t }}</button></td>
             }
           </tr>
         } @empty {
-          <tr><td [attr.colspan]="auth.isAdmin() ? 5 : 4" class="muted center">No customers found.</td></tr>
+          <tr><td [attr.colspan]="auth.isAdmin() ? 5 : 4" class="muted center">{{ 'customers.none' | t }}</td></tr>
         }
       </tbody>
     </table>
 
     @if (meta().totalPages > 1) {
       <div class="pager">
-        <button class="link" (click)="goto(-1)" [disabled]="!meta().hasPrevious">‹ Prev</button>
-        <span class="muted">Page {{ meta().page }} of {{ meta().totalPages }}</span>
-        <button class="link" (click)="goto(1)" [disabled]="!meta().hasNext">Next ›</button>
+        <button class="link" (click)="goto(-1)" [disabled]="!meta().hasPrevious">{{ 'common.prev' | t }}</button>
+        <span class="muted">{{ 'common.page_of' | t:{ page: meta().page, total: meta().totalPages } }}</span>
+        <button class="link" (click)="goto(1)" [disabled]="!meta().hasNext">{{ 'common.next' | t }}</button>
       </div>
     }
   }
