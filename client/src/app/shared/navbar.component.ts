@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { ThemeService } from '../services/theme.service';
@@ -13,9 +13,23 @@ import { TranslatePipe } from './translate.pipe';
   imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
     <nav class="nav">
-      <a class="brand" routerLink="/">Order<span>Flow</span></a>
+      <div class="nav-top">
+        <a class="brand" routerLink="/" (click)="close()">Order<span>Flow</span></a>
+        <button class="menu-toggle" type="button" (click)="toggleMenu()"
+                [attr.aria-expanded]="menuOpen()" aria-label="Menu" aria-controls="nav-collapse">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            @if (menuOpen()) {
+              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+            } @else {
+              <line x1="3" y1="6" x2="21" y2="6" /><line x1="3" y1="12" x2="21" y2="12" /><line x1="3" y1="18" x2="21" y2="18" />
+            }
+          </svg>
+        </button>
+      </div>
 
-      <div class="links">
+      <div class="nav-collapse" id="nav-collapse" [class.open]="menuOpen()">
+      <div class="links" (click)="close()">
         <!-- Sales & inventory core (green accent) -->
         <div class="group sales">
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{ 'nav.dashboard' | t }}</a>
@@ -59,8 +73,9 @@ import { TranslatePipe } from './translate.pipe';
           <span class="who">{{ auth.username() }}</span>
           <button class="link" (click)="logout()">{{ 'nav.logout' | t }}</button>
         } @else {
-          <a class="login" routerLink="/login">{{ 'nav.login' | t }}</a>
+          <a class="login" routerLink="/login" (click)="close()">{{ 'nav.login' | t }}</a>
         }
+      </div>
       </div>
     </nav>
   `,
@@ -70,6 +85,15 @@ import { TranslatePipe } from './translate.pipe';
       padding: 12px 20px; border-bottom: 1px solid var(--border);
       background: var(--card); position: sticky; top: 0; z-index: 20;
     }
+    /* On desktop these wrappers collapse (display:contents) so the row lays out
+       exactly as before; on mobile they become the hamburger + dropdown. */
+    .nav-top, .nav-collapse { display: contents; }
+    .menu-toggle {
+      display: none; background: transparent; border: none; cursor: pointer;
+      color: var(--text); padding: 6px; margin: -6px; border-radius: 8px;
+    }
+    .menu-toggle:hover { background: var(--card-2); }
+    .menu-toggle svg { width: 24px; height: 24px; display: block; }
     .brand { font-size: 20px; font-weight: 800; letter-spacing: -0.5px; text-decoration: none; color: var(--text); }
     .brand span { color: var(--green); }
     .links { display: flex; align-items: center; gap: 10px; margin-left: 8px; flex: 1; flex-wrap: wrap; }
@@ -95,7 +119,20 @@ import { TranslatePipe } from './translate.pipe';
     .tag-ico { width: 14px; height: 14px; flex: none; }
     .group.logistics a:hover { color: var(--chart-blue); background: color-mix(in srgb, var(--chart-blue) 10%, transparent); }
     .group.logistics a.active { color: var(--chart-blue); background: color-mix(in srgb, var(--chart-blue) 18%, transparent); }
-    @media (max-width: 760px) { .group-tag { display: none; } }
+    @media (max-width: 760px) {
+      .nav { flex-wrap: wrap; gap: 10px; }
+      .nav-top { display: flex; width: 100%; align-items: center; justify-content: space-between; }
+      .menu-toggle { display: inline-flex; }
+      .nav-collapse {
+        display: none; width: 100%; flex-direction: column;
+        align-items: stretch; gap: 14px; padding: 4px 0 8px;
+      }
+      .nav-collapse.open { display: flex; }
+      .links { flex-direction: column; align-items: flex-start; gap: 6px; margin-left: 0; width: 100%; }
+      .group { flex-wrap: wrap; }
+      .group.logistics { align-self: flex-start; }
+      .right { flex-wrap: wrap; justify-content: flex-start; gap: 12px; row-gap: 12px; }
+    }
     .right { display: flex; align-items: center; gap: 10px; }
     .who { font-size: 14px; color: var(--muted); }
     .who::before { content: '● '; color: var(--green); }
@@ -143,7 +180,14 @@ export class NavbarComponent {
   readonly i18n = inject(I18nService);
   private readonly toast = inject(ToastService);
 
+  /** Mobile hamburger menu open state (no effect on desktop layout). */
+  readonly menuOpen = signal(false);
+
+  toggleMenu(): void { this.menuOpen.update((v) => !v); }
+  close(): void { this.menuOpen.set(false); }
+
   logout(): void {
+    this.close();
     this.auth.logout();
     this.toast.show(this.i18n.t('toast.logged_out'), 'success');
   }
